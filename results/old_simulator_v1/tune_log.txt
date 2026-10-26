@@ -1,0 +1,28 @@
+done ppo lr3e-4_ent0 seed 100
+done ppo lr1e-4_ent0 seed 100
+done ppo lr3e-4_ent0.01 seed 101
+done ppo lr1e-4_ent0.01 seed 100
+done ppo lr3e-4_ent0 seed 101
+done ppo lr3e-4_ent0.01 seed 100
+done ppo lr1e-4_ent0 seed 101
+done ppo lr1e-4_ent0.01 seed 101
+done dqn lr1e-4_explore0.3 seed 100
+done dqn lr5e-4_explore0.3 seed 100
+done dqn lr1e-4_explore0.1 seed 100
+done dqn lr1e-4_explore0.1 seed 101
+done dqn lr5e-4_explore0.3 seed 101
+done dqn lr5e-4_explore0.1 seed 100
+done dqn lr1e-4_explore0.3 seed 101
+done dqn lr5e-4_explore0.1 seed 101
+                       return        win_rate        actions_per_deal       
+                         mean    std     mean    std             mean    std
+algo setting                                                                
+dqn  lr1e-4_explore0.1  0.170  0.012    0.354  0.001           21.106  3.170
+     lr1e-4_explore0.3  0.165  0.013    0.338  0.018           18.490  1.374
+     lr5e-4_explore0.1  0.165  0.009    0.355  0.004           21.592  1.846
+     lr5e-4_explore0.3  0.154  0.003    0.335  0.010           19.216  2.012
+ppo  lr1e-4_ent0        0.160  0.008    0.382  0.004           23.923  0.443
+     lr1e-4_ent0.01     0.169  0.003    0.360  0.012           19.946  0.475
+     lr3e-4_ent0        0.159  0.010    0.341  0.014           18.394  0.949
+     lr3e-4_ent0.01     0.167  0.002    0.372  0.008           21.496  0.796
+chosen: {'ppo': 'lr1e-4_ent0.01', 'dqn': 'lr1e-4_explore0.1'}

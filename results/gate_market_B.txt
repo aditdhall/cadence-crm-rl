@@ -1,0 +1,24 @@
+434 policies evaluated; showing baselines, equal-cadence rules, top 5
+                                       policy  return  win_rate  value_per_deal  actions_per_deal  days_to_close  preferred_channel_rate  early_contact_rate  walked_away  went_cold
+                                       random  -0.278     0.037           0.022            27.341         35.351                   0.649               0.438        0.341        0.0
+                                   spam_daily  -0.472     0.005           0.004            41.539          4.800                   0.489               0.451        0.540        0.0
+salesperson(small=1,big=1,call first,pause=0)   0.006     0.083           0.049            19.795         35.675                   0.686               0.000        0.309        0.0
+salesperson(small=2,big=2,call first,pause=0)   0.054     0.145           0.089            15.925         35.972                   0.730               0.000        0.132        0.0
+salesperson(small=3,big=3,call first,pause=0)   0.054     0.146           0.083            13.381         36.384                   0.734               0.000        0.074        0.0
+salesperson(small=4,big=4,call first,pause=0)   0.051     0.130           0.076            11.456         38.115                   0.738               0.000        0.052        0.0
+salesperson(small=5,big=5,call first,pause=0)   0.049     0.114           0.070             9.919         39.158                   0.740               0.000        0.044        0.0
+salesperson(small=6,big=6,call first,pause=0)   0.040     0.095           0.060             8.760         40.263                   0.741               0.000        0.030        0.0
+salesperson(small=3,big=2,call first,pause=3)   0.066     0.163           0.096            13.968         37.681                   0.729               0.000        0.077        0.0
+salesperson(small=4,big=2,call first,pause=3)   0.066     0.155           0.095            13.422         38.729                   0.730               0.000        0.075        0.0
+salesperson(small=3,big=2,call first,pause=5)   0.065     0.161           0.094            13.300         37.714                   0.727               0.000        0.063        0.0
+salesperson(small=5,big=2,call first,pause=3)   0.065     0.144           0.093            12.906         38.681                   0.733               0.000        0.073        0.0
+salesperson(small=6,big=2,call first,pause=3)   0.064     0.136           0.091            12.484         38.412                   0.734               0.000        0.069        0.0
+salesperson(small=4,big=2,call first,pause=5)   0.064     0.149           0.092            12.801         38.201                   0.728               0.000        0.061        0.0
+salesperson(small=3,big=2,call first,pause=7)   0.063     0.156           0.091            12.817         37.705                   0.724               0.000        0.047        0.0
+salesperson(small=5,big=2,call first,pause=5)   0.063     0.139           0.090            12.330         38.209                   0.731               0.000        0.059        0.0
+
+Tuned salesperson: salesperson(small=3,big=2,call first,pause=3)  (return 0.066)
+salesperson(small=3,big=2,call first,pause=3) - random: +0.344  95% CI [+0.325, +0.363]  ok
+salesperson(small=3,big=2,call first,pause=3) - spam_daily: +0.539  95% CI [+0.515, +0.562]  ok
+spam_daily - random: -0.195  95% CI [-0.212, -0.177]  info only
+GATE: PASS

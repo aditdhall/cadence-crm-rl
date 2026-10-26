@@ -1,0 +1,19 @@
+{
+  "algo": "dqn",
+  "setting": "lr1e-4_explore0.3_gamma0.999",
+  "seed": 101,
+  "override": {},
+  "timesteps": 1000000,
+  "minutes": 3.689962561925252,
+  "validation": {
+    "win_rate": 0.268,
+    "value_per_deal": 0.1715,
+    "actions_per_deal": 16.069,
+    "days_to_close": 36.100746268656714,
+    "return": 0.13700299999999999,
+    "preferred_channel_rate": 0.5393591644639288,
+    "early_contact_rate": 0.0,
+    "walked_away": 0.049,
+    "went_cold": 0.135
+  }
+}

@@ -1,0 +1,40 @@
+done ppo lr3e-4_ent0 seed 100
+done ppo lr1e-4_ent0 seed 100
+done ppo lr3e-4_ent0 seed 101
+done ppo lr1e-4_ent0 seed 101
+done ppo lr1e-4_ent0.01 seed 100
+done ppo lr1e-4_ent0.01 seed 101
+done ppo lr3e-4_ent0.01 seed 101
+done ppo lr3e-4_ent0.01 seed 100
+done ppo lr3e-4_ent0_rollout1024 seed 101
+done ppo lr3e-4_ent0_rollout1024 seed 100
+done ppo lr3e-4_ent0.01_rollout1024 seed 101
+done ppo lr3e-4_ent0.01_rollout1024 seed 100
+done dqn lr1e-4_explore0.3 seed 101
+done dqn lr1e-4_explore0.1 seed 100
+done dqn lr1e-4_explore0.3 seed 100
+done dqn lr1e-4_explore0.1 seed 101
+done dqn lr5e-4_explore0.3 seed 100
+done dqn lr5e-4_explore0.1 seed 100
+done dqn lr5e-4_explore0.1 seed 101
+done dqn lr5e-4_explore0.3 seed 101
+done dqn lr1e-4_explore0.3_gamma0.999 seed 100
+done dqn lr1e-4_explore0.3_gamma0.999 seed 101
+done dqn lr1e-4_explore0.1_gamma0.999 seed 100
+done dqn lr1e-4_explore0.1_gamma0.999 seed 101
+                                  return        win_rate        actions_per_deal       
+                                    mean    std     mean    std             mean    std
+algo setting                                                                           
+dqn  lr1e-4_explore0.1             0.126  0.011    0.241  0.042           14.510  0.795
+     lr1e-4_explore0.1_gamma0.999  0.134  0.003    0.289  0.003           19.165  2.370
+     lr1e-4_explore0.3             0.135  0.004    0.262  0.005           15.510  0.571
+     lr1e-4_explore0.3_gamma0.999  0.130  0.010    0.242  0.036           14.300  2.501
+     lr5e-4_explore0.1             0.122  0.001    0.228  0.046           16.659  7.625
+     lr5e-4_explore0.3             0.123  0.001    0.279  0.006           23.076  1.011
+ppo  lr1e-4_ent0                   0.130  0.003    0.279  0.011           21.839  2.858
+     lr1e-4_ent0.01                0.134  0.005    0.270  0.009           17.622  2.953
+     lr3e-4_ent0                   0.141  0.005    0.296  0.017           18.369  0.546
+     lr3e-4_ent0.01                0.141  0.001    0.303  0.017           19.658  0.865
+     lr3e-4_ent0.01_rollout1024    0.135  0.004    0.302  0.010           21.066  1.099
+     lr3e-4_ent0_rollout1024       0.128  0.011    0.246  0.018           15.016  0.817
+chosen: {'ppo': 'lr3e-4_ent0.01', 'dqn': 'lr1e-4_explore0.3'}

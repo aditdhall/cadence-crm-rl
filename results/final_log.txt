@@ -1,0 +1,15 @@
+done ppo lr3e-4_ent0.01_rollout1024 seed 4
+done ppo lr3e-4_ent0.01_rollout1024 seed 1
+done ppo lr3e-4_ent0.01_rollout1024 seed 2
+done ppo lr3e-4_ent0.01_rollout1024 seed 3
+done ppo lr3e-4_ent0.01_rollout1024 seed 0
+done dqn lr1e-4_explore0.1 seed 4
+done dqn lr1e-4_explore0.1 seed 3
+done dqn lr1e-4_explore0.1 seed 0
+done dqn lr1e-4_explore0.1 seed 1
+done dqn lr1e-4_explore0.1 seed 2
+                                return        win_rate        actions_per_deal       
+                                  mean    std     mean    std             mean    std
+algo setting                                                                         
+dqn  lr1e-4_explore0.1           0.128  0.003    0.278  0.015           18.384  1.859
+ppo  lr3e-4_ent0.01_rollout1024  0.133  0.007    0.282  0.019           18.635  1.511

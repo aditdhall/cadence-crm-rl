@@ -1,0 +1,338 @@
+# Findings
+
+Short running log of results and honest limitations. Updated as the project goes.
+
+## Status
+
+- 2026-10-26: Simulator (Step 1) and Gymnasium environment (Step 2) written.
+- 2026-10-26: Baselines and sanity gate (Step 3) passed on simulator v1.
+- 2026-10-26: First RL round (Step 4) showed the v1 simulator left almost no
+  room to beat a fixed rule. Simulator revised to v2 (more realistic customer
+  variety) plus a bug fix; RL came close to but did not beat the salesperson,
+  and an observability check showed why. Simulator v3 makes annoyance visible
+  ("pushback" reply); gate passed; final 5 seeds trained (RL ties the
+  salesperson); market-shift experiment trained. Step 4 done.
+- 2026-10-26: Test customers opened once (Step 5).
+- 2026-10-26: Streamlit demo (Step 6): `app/demo.py`. 56 tests pass.
+
+## Simulator design decisions
+
+- Observation: 20 numbers in [0, 1] (v3) (names in `crm_rl/env.py: OBS_NAMES`).
+  Beyond the original brief it includes things a rep can see in the CRM:
+  phone permission (the action rules depend on it), deal size, the channel of
+  the last contact, contacts in the last 7 days, answer rate so far by call
+  and by email, and the day count (so the 60-day deadline is visible).
+- Reaching day 60 counts as a real loss (episode terminates), not a time-limit
+  cutoff, because the deadline is part of the sales problem.
+- Customers are generated from integer seeds in three non-overlapping ranges
+  (`crm_rl/splits.py`): train 0–999,999; validation 1,000,000–1,000,999;
+  test 2,000,000–2,001,999. Any customer can be replayed exactly, so every
+  policy faces the same customers (paired comparison) and the demo can show
+  them side by side.
+- Invalid actions are blocked by masks for every policy (DQN applies the mask
+  inside its Q-network, PPO uses sb3-contrib MaskablePPO); tests check none
+  slip through.
+- Every behavior rule and reward term is a named number in `crm_rl/config.py`.
+
+## How the simulator evolved (all on validation customers, before any test use)
+
+**v1 → Step 3 gate.**
+1. *Action costs were too large.* First version: call 0.01, email 0.005,
+   quote 0.01 (one truck = 0.1). Costs ate ~60% of the tuned salesperson's
+   winnings. Lowered to 0.003 / 0.002 / 0.002 so costs act as a tie-breaker.
+2. *Persistence made "mixed", per business input.* Pushing sometimes loses a
+   deal and sometimes earns a follow-up meeting: an annoyed customer who
+   answers often names a follow-up date (50%) instead of possibly walking
+   away; an unanswered contact annoys half as much as a real conversation.
+   The salesperson follows common practice: no answer on the phone → email;
+   unread email → call again later; separate pace for big and small deals.
+3. *Gate changed.* The brief expected random to be the worst policy. Here daily
+   spam that ignores requested dates is worse than random, because random
+   rests about a third of the days. We kept the simulator (not annoying the
+   customer is the point) and gate on "tuned salesperson clearly beats both".
+
+**v1 → v2 after the first RL round (headroom problem).**
+First RL search on v1 (4 settings x 2 seeds x 1M steps per algorithm): PPO
+0.169, DQN 0.170 vs tuned salesperson 0.178 validation return. Curves levelled
+off by ~200k steps. A "cheating" salesperson that sees hidden traits reached
+only 0.193: in v1 a fixed every-2-days rule was already near-optimal, so there
+was nothing for learning to find. Those runs are kept in
+`results/old_simulator_v1/` for the record.
+
+Changes for v2, chosen with business input on what makes truck customers
+differ (two of three proposed mechanisms were confirmed as realistic):
+4. *Very different contact appetite:* patience range widened from 1.5–4 to
+   0.8–6 (from "about weekly" to "near-daily is fine").
+5. *Buying windows:* 35% of customers are not ready until day 10–35. Before
+   then replies are lukewarm and they never ask for a quote; when they answer,
+   60% say when they will be ready (shown as a follow-up date).
+6. *Pushing past patience damages the relationship:* each unit of annoyance
+   above patience on an answered contact costs 0.2 engagement. Without this,
+   annoying a customer was nearly free (they named a date, the rep waited).
+   Strengths 0.1 / 0.2 / 0.3 all gave similar headroom; 0.2 was used.
+
+7. *Bug fix: waiting as asked is not neglect.* The "goes cold after 10 days
+   without contact" clock kept running while the customer had asked us to
+   wait (e.g. "talk to me after the 25th"), so respecting a request could
+   lose the deal. Found while comparing agent and salesperson behavior; the
+   clock now pauses while a follow-up date is pending.
+8. *Observation scaling:* days since last contact is now scaled over 0–14
+   days instead of 0–60, so a single day is a visible change for the network.
+
+Headroom check after these changes (`scripts/headroom_check.py`): best
+fixed-cadence rule 0.145; cheating rule 0.172 → **+0.026 (+18%)** available to
+a policy that reads the customer well.
+
+**v2 → v3: annoyance made visible (business decision).** The observability
+check (below, Step 4) showed the contact-appetite variety was invisible: a
+negative reply looked the same whether the customer was uninterested or
+annoyed. Chosen fix, because reps really do hear the difference:
+9. *New reply type "pushback"* ("busy, you're contacting me too often"),
+   separate from "not interested". Annoyed customers who answer give it 60%
+   of the time, calm ones 3% (a noisy signal, on purpose). Pushback does not
+   carry the "not interested" engagement loss. The observation gains
+   `reply_pushback` and `pushbacks_so_far` (20 numbers in total).
+10. *The salesperson listens too:* after pushback it backs off for a tuned
+   number of days (0, 1, 2, 3, 5 or 7), so RL must beat a rep who also
+   reacts to the signal.
+
+Simulator v3 on validation (432 salesperson settings tried):
+- Ignoring pushback (daily contact): 0.123; **tuned salesperson: daily
+  contact, back off 5 days after pushback: 0.135** — the visible signal is
+  worth ~10% to a simple rule.
+- Gate: tuned − random +0.318 [+0.297, +0.340] ✔; tuned − spam +0.572
+  [+0.544, +0.601] ✔; spam − random −0.253 (info only).
+- Cheating upper bound 0.154 → ~+0.019 (+14%) above the tuned salesperson.
+
+## Step 3 baselines on simulator v2, before the bug fix (validation, 1,000 customers)
+
+After the bug fix the tuned salesperson is "daily contact for all deals",
+return 0.145 (gate: vs random +0.338 [+0.316, +0.361]; vs spam +0.574
+[+0.545, +0.602]). The table below is from just before the fix and is kept
+for the shape of the cadence trade-off.
+
+Tuned over 10 x 10 cadences (small/big deals) x 2 starting channels.
+Full table: `results/baselines_validation.csv`.
+
+| Policy | Return | Win rate | Actions/deal | Walked away |
+|---|---|---|---|---|
+| Spam every day (ignores dates) | −0.428 | 13.4% | 42.0 | 40.6% |
+| Random | −0.193 | 16.8% | 29.5 | 17.5% |
+| Salesperson, every 5 days | 0.066 | 15.5% | 10.0 | 0.4% |
+| Salesperson, every 3 days | 0.104 | 23.1% | 13.9 | 1.5% |
+| Salesperson, daily | 0.137 | 31.1% | 21.7 | 10.5% |
+| **Tuned: small deals every 3 days, big deals daily** | **0.138** | **29.0%** | **18.6** | **7.2%** |
+
+Gate (95% paired bootstrap CI): tuned − random +0.331 [+0.310, +0.353] ✔;
+tuned − spam +0.567 [+0.539, +0.594] ✔; spam − random −0.235 (info only).
+
+## Step 4: RL training (corrected simulator v2)
+
+Search: 6 settings per algorithm x 2 tuning seeds x 1M steps, same budget for
+both; scored on all 1,000 validation customers. Masked PPO and masked DQN.
+
+| Policy (validation) | Return | Win rate | Actions/deal |
+|---|---|---|---|
+| Cheating upper bound (sees hidden traits) | 0.172 | 36.9% | 20.5 |
+| Tuned salesperson (daily) | 0.145 | 33.1% | 23.0 |
+| PPO, best setting (lr 3e-4, entropy 0.01) | 0.141 ± 0.001 | 30.3% | 19.7 |
+| DQN, best setting (lr 1e-4, explore 30%) | 0.135 ± 0.004 | 26.2% | 15.5 |
+
+(± is spread across the 2 tuning seeds.)
+
+Probes that did **not** clearly help (2 seeds each, validation only):
+- no discounting (gamma 1.0) or gamma 0.999 instead of 0.99;
+- reply-history counts in the observation (positive replies, negative
+  replies, date requests so far): one PPO seed 0.143, the other 0.121;
+  reverted to keep the environment simple.
+
+More probes after the user chose to keep improving (2 seeds each, best
+settings above, validation only). None clearly helps; all land at 0.12–0.145:
+
+| Probe | PPO | DQN |
+|---|---|---|
+| Baseline settings | 0.140 / 0.142 | 0.131 / 0.139 |
+| Memory: last 4 days in the observation | 0.126 / 0.127 | 0.122 / 0.133 |
+| 3x longer training (3M steps) | 0.130 / 0.141 | 0.125 / 0.145 |
+| Bigger network (128 x 128) | 0.125 / 0.120 | 0.116 / 0.125 |
+| Reward shaping, strength 1 | 0.135 / 0.138 | 0.135 / 0.131 |
+| Reward shaping, strength 3 | 0.135 / 0.137 | 0.143 / 0.128 |
+
+Reward shaping is potential-based (Ng, Harada & Russell 1999) with
+phi = deal value x engagement^2, training only; a test checks it telescopes
+exactly, so it cannot change which policy is optimal. It removed PPO's
+neglect losses (0–2% went cold) but did not raise return.
+
+**Why the agents stop at the salesperson's level (observability check).**
+Hand-written adaptive rules that use only visible signals (start daily, slow
+down after a negative reply or a "get back to me" request, speed up after a
+positive one) all do *worse* than plain daily contact: best 0.115 vs 0.145.
+In this simulator a negative reply mostly signals low interest, not
+annoyance, so backing off after one loses deals. The ~18% headroom exists only
+for a policy that sees the hidden contact appetite; from what a rep can
+observe, daily contact is close to the best available, and the agents found
+roughly that on their own (from −0.09 at the start of training to ~0.14).
+
+## Step 4 on simulator v3 (with pushback)
+
+Search: same 6 x 2 settings per algorithm, 2 tuning seeds, 1M steps,
+1,000 validation customers.
+
+| Policy (validation) | Return | Win rate | Actions/deal |
+|---|---|---|---|
+| Cheating upper bound | 0.154 | 34.0% | 17.9 |
+| **PPO**, lr 3e-4, entropy 0.01, rollout 1024 | **0.136 ± 0.002** | 29.5% | 19.8 |
+| **Tuned salesperson** (daily, back off 5 days after pushback) | **0.135** | 31.2% | 21.0 |
+| DQN, lr 1e-4, explore 10% | 0.130 ± 0.005 | 25.8% | 16.5 |
+| Salesperson that ignores pushback | 0.123 | 31.0% | 23.4 |
+
+Combined probe (2 seeds each, 3M steps): PPO 0.137 / 0.135, PPO + shaping
+0.125 / 0.141, DQN 0.133 / 0.130, DQN + shaping 0.141 / 0.133.
+Result: **RL ties the tuned salesperson**; neither algorithm clearly beats it,
+and no training change tried moved it more than seed-to-seed noise (~±0.01).
+
+## Step 4 final: 5 seeds per algorithm, market A (validation only)
+
+Chosen settings from the v3 search, fresh seeds 0–4, 1M steps each.
+
+| Policy (validation, 1,000 customers) | Return (mean ± sd over 5 seeds) | Win rate | Actions/deal |
+|---|---|---|---|
+| Tuned salesperson | 0.135 | 31.2% | 21.0 |
+| PPO | 0.133 ± 0.007 | 28.2% | 18.6 |
+| DQN | 0.128 ± 0.003 | 27.8% | 18.4 |
+
+Learning curves: `results/learning_curves.png` (mean of 5 seeds, min–max
+band, on 300 validation customers). Both agents go from random-level play
+(about −0.2) to salesperson level within ~0.3M simulated days; PPO is
+smoother and ends level with the salesperson, DQN slightly lower and noisier.
+
+## Market-shift experiment (pre-registered 2026-10-26, before any run on market B)
+
+Question for the business audience: when customer behavior changes, what
+happens to each approach?
+
+Market B, "digital-first fleet buyers" (`crm_rl/markets.py`), differs from
+market A in: 80% prefer email (A: 50%); patience 0.5–3 (A: 0.8–6); phone
+permission 25% new / 60% existing (A: 40% / 80%); 50% not ready yet (A: 35%).
+Everything else is identical.
+
+Protocol: (1) the market-A salesperson, unchanged; (2) a salesperson re-tuned
+on market-B validation customers over the same 432 settings; (3) PPO and DQN
+retrained on market B with the market-A hyperparameters (no re-tuning),
+5 seeds each. Test customers of both markets are opened once, at the end.
+Expectation written down beforehand: (1) falls behind; RL is roughly level
+with (2).
+
+Validation results (1,000 market-B customers; RL = mean ± sd over 5 seeds):
+
+| Policy in market B | Return | Win rate | Actions/deal |
+|---|---|---|---|
+| Market-A salesperson, unchanged (daily, back off 5 days) | 0.021 | — | — |
+| Salesperson re-tuned on B (small every 3 days, big every 2, call first, back off 3) | 0.066 | — | — |
+| PPO retrained on B, market-A settings | 0.057 ± 0.003 | 13.5% | 11.6 |
+| DQN retrained on B, market-A settings | 0.049 ± 0.007 | 10.7% | 9.5 |
+
+Reading: when the market shifts, the old rules lose two thirds of their
+value. RL retrained with no human tuning recovers most of the gap (PPO
++0.036 over the unchanged rules) but stays somewhat below a salesperson
+hand-re-tuned over 432 settings (−0.009). The pre-registered expectation
+held for (1); for RL vs (2) it held only partly ("somewhat below", not
+"level"). Test customers not yet opened.
+
+## Step 5: final test (opened once, 2026-10-26)
+
+2,000 held-out test customers per market, never used for training, tuning
+or simulator changes. RL rows pool 5 training seeds. Brackets are 95%
+bootstrap CIs resampling both customers and training seeds; Δ is the paired
+difference from the reference salesperson on the same customers. Full
+tables (all metrics, all policies): `results/test/REPORT.md`; per-customer
+data: `results/test/per_customer.csv`. Script: `scripts/final_test.py`
+(refuses to run twice).
+
+### Market A (reference: tuned salesperson)
+
+| Metric | Tuned salesperson | PPO | Δ PPO | DQN | Δ DQN |
+|---|---|---|---|---|---|
+| Return | 0.116 | 0.113 | −0.003 [−0.011, +0.006] | 0.111 | −0.005 [−0.013, +0.003] |
+| Win rate | 30.6% | 27.5% | −3.1 pts [−5.0, −1.2] | 27.0% | −3.6 pts [−5.5, −1.9] |
+| Value per deal | 0.164 | 0.152 | −0.011 [−0.021, −0.002] | 0.153 | −0.011 [−0.019, −0.002] |
+| Actions per deal | 21.1 | 18.5 | −2.6 [−3.9, −1.5] | 18.4 | −2.7 [−4.2, −1.2] |
+| Days to close (won deals) | 32.7 | 33.4 | +0.7 [−0.6, +2.3] | 35.2 | +2.4 [+0.9, +3.8] |
+| Preferred-channel rate | 58.6% | 48.6% | −10.0 pts [−15.6, −3.6] | 51.9% | −6.8 pts [−9.8, −3.4] |
+| Contact before requested date | 0.0% | 0.0% | 0.0 | 0.2% | +0.2 pts [+0.1, +0.3] |
+| Pushbacks per deal | 1.42 | 0.96 | −0.45 [−0.56, −0.35] | 1.16 | −0.25 [−0.39, −0.11] |
+
+Random: return −0.204, win 16.0%. Daily spam: −0.448, win 12.3%.
+
+### Market B (reference: salesperson re-tuned on B)
+
+| Policy | Return | Δ vs re-tuned salesperson | Δ vs unchanged market-A salesperson | Win rate | Pushbacks/deal |
+|---|---|---|---|---|---|
+| Salesperson tuned on A, unchanged | 0.030 | −0.027 [−0.036, −0.018] | — | 11.6% | 2.61 |
+| Salesperson re-tuned on B | 0.057 | — | +0.027 [+0.018, +0.036] | 15.8% | 1.81 |
+| PPO (market-A settings, retrained) | 0.059 | +0.003 [−0.006, +0.011] | +0.030 [+0.021, +0.038] | 15.2% | 1.27 |
+| DQN (market-A settings, retrained) | 0.042 | −0.014 [−0.023, −0.006] | +0.013 [+0.004, +0.021] | 10.5% | 1.15 |
+
+### What the test says
+
+1. **Market A: RL ties the tuned salesperson on return.** Both CIs for the
+   difference include zero and are narrow (about ±0.01, i.e. ±8%). RL does
+   not beat it.
+2. **RL gets there differently.** It wins ~3 points fewer deals but uses
+   ~2.6 fewer actions per deal and draws 18–32% fewer pushbacks: a more
+   restrained style that ends at the same value. It never (PPO) or almost
+   never (DQN, 0.2%) contacts before a requested follow-up date, a rule
+   nobody coded into it.
+3. **RL uses the preferred channel less** than the salesperson (49–52% vs
+   59%). The salesperson's "switch after no answer, otherwise best answer
+   rate" rule is better at channel choice; this is the clearest gap.
+4. **Market B: the shift hurts fixed rules; PPO adapts.** The unchanged
+   market-A rules lose about half their return in the new market (0.030 vs
+   0.057 for re-tuned rules). PPO retrained with no human tuning matches the
+   hand-re-tuned salesperson (Δ +0.003, CI includes zero) and beats the
+   unchanged rules by +0.030 [+0.021, +0.038]. DQN recovers about half the
+   gap. The pre-registered expectation held for PPO on the test set (it was
+   "somewhat below" on validation).
+5. Validation and test agree on every ordering; absolute returns are lower
+   on test in market A for all policies alike (a different sample of
+   customers), so the paired differences are what matter.
+
+## Step 6: demo
+
+`app/demo.py` (Streamlit). Pick market A or B, PPO or DQN and a training
+seed, and a test customer; both sides work the same opportunity and the page
+shows the outcome, a day-by-day table of actions and customer reactions, and
+engagement over time. A filter lists customers where the two end differently
+(42 of the first 400 test customers in market A for PPO seed 0); a toggle
+reveals the hidden traits. Note: both sides face the same
+customer and the same hidden traits, but once their actions differ, the
+customer's random reactions differ too, so a single customer is a story, not
+evidence. The evidence is the 2,000-customer test above.
+
+## Limitations
+
+- All customers are simulated; behavior rules are plausible guesses informed
+  by sales practice, not fitted to real CRM data.
+- The simulator was revised twice after seeing results on validation
+  customers (baselines, then a first RL round and a headroom check). This was
+  done to make the problem realistic enough to be worth learning, not to make
+  RL win; the revisions were judged by the cheating-rule headroom, not by RL
+  scores. Test customers remain unopened. The risk that the simulator is
+  shaped toward RL is still real and should be stated in the paper.
+- The best fixed rules are close together (daily 0.137 vs tuned 0.138), so
+  the salesperson baseline is not sensitive to its exact settings.
+
+## Future work
+
+- Multiple open deals per customer, pricing/negotiation, more channels,
+  fitting simulator parameters to real CRM history, agents with memory
+  (recurrent policies) for longer customer histories.
+
+## Limitations specific to the final results
+
+- "Tie" means within about ±0.01 return (±8%) on 2,000 customers; a smaller
+  real advantage either way cannot be ruled out.
+- The market-shift result compares retrained RL with one hand-re-tuned rule
+  family; a cleverer rule designer might do better in market B.
+- Both markets come from the same simulator family; neither has been checked
+  against real CRM data.

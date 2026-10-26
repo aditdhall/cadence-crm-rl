@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.claude/
+
+# Dry run of the test script on validation customers (duplicates validation results)
+results/dry_run_validation/
+
+# Models trained on earlier simulator versions can't run with the current
+# code (the observation changed); their summaries and curves are kept.
+results/old_simulator_*/**/best_model.zip

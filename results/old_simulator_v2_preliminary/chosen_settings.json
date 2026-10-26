@@ -1,0 +1,4 @@
+{
+  "ppo": "lr3e-4_ent0",
+  "dqn": "lr1e-4_explore0.1"
+}

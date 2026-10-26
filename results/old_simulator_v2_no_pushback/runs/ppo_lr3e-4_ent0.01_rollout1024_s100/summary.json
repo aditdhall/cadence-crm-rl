@@ -1,0 +1,19 @@
+{
+  "algo": "ppo",
+  "setting": "lr3e-4_ent0.01_rollout1024",
+  "seed": 100,
+  "override": {},
+  "timesteps": 1000000,
+  "minutes": 1.7642520864804585,
+  "validation": {
+    "win_rate": 0.309,
+    "value_per_deal": 0.1849,
+    "actions_per_deal": 21.843,
+    "days_to_close": 33.310679611650485,
+    "return": 0.13246599999999997,
+    "preferred_channel_rate": 0.5417020473629588,
+    "early_contact_rate": 0.0,
+    "walked_away": 0.075,
+    "went_cold": 0.0
+  }
+}
