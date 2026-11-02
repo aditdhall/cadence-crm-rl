@@ -2,9 +2,11 @@
 
 ## Goal
 
-Build, from scratch, a small prototype showing that reinforcement learning can learn a sensible sequence of sales actions for a CRM opportunity, and beat a reasonable rule-based salesperson on simulated customers. Keep it simple: the point is to prove the idea can scale, not to model every CRM detail.
+Build a small prototype showing that reinforcement learning can learn a sensible sequence of sales actions for a CRM opportunity, as a **guidance tool for new and intermediate sales reps** (it suggests next actions; it is not enforced). The headline we test: **a fixed playbook breaks when the industry changes; a learned agent adapts.** Keep it simple: the point is to prove the idea can scale, not to model every CRM detail.
 
-Two audiences: my MECE 689 Reinforcement Learning course final project (paper and code due Dec 8, 2026) and a product demo at my company. Scenario: truck sales, but the logic should read as a general CRM opportunity process.
+Two audiences: my MECE 689 Reinforcement Learning course final project (paper and code due Dec 8, 2026) and a product demo at my company. Industries come from public data: retail banking (UCI Bank Marketing), B2B marketplace onboarding (Olist) and B2B SaaS (published benchmarks). All three are required. The truck scenario stays as the company-demo / holdout market. The logic should read as a general CRM opportunity process.
+
+Plan and research: `docs/RESEARCH_BRIEF.md`, `docs/PLAN.md`. Simulator v4 (priced quotes, decision date) is parked on branch `sim-v4`; v5 starts from v3.
 
 Do not reuse code from any earlier version of this project. Start clean.
 
@@ -15,6 +17,12 @@ Do not reuse code from any earlier version of this project. Start clean.
 - Code in a GitHub repository.
 - Baselines: a random valid-action policy and a rule-based salesperson.
 - Evaluate on held-out simulated opportunities the agents never trained on.
+
+## Evidence rules
+
+- Every simulator number cites a source in `calibration/targets.yaml` or is labeled `assumption`. Source tiers and the do-not-use list are in `docs/RESEARCH_BRIEF.md`; verification results are in `docs/SOURCE_CHECK.md`.
+- Raw datasets live in `data/raw/` (not committed); provenance (URL, license, date, SHA-256) is in `data/SOURCES.md`.
+- Run a ±50% sensitivity check on every `assumption` parameter that matters.
 
 ## Environment (Gymnasium)
 
@@ -59,9 +67,9 @@ One episode is one opportunity. One step is one day. An episode ends when the de
 
 ## Baselines
 
-- **Random:** picks any valid action.
-- **Rule-based salesperson:** contacts every N days on the customer's preferred channel once known, waits for requested follow-up dates, sends a quote when asked.
-- Tune N (and any other rule settings) on validation customers, the same way the RL agents are tuned. A fair comparison needs a tuned baseline.
+- **R0 Random:** picks any valid action.
+- **R1 Typical rep** and **R2 Sequence-follower:** behavior from published research on how reps follow up (see the brief); modeled as populations, not tuned.
+- **R3 Top performer:** the rule-based salesperson (contacts every N days, waits for requested follow-up dates, quotes when asked), tuned per industry on validation customers, the same way the RL agents are tuned. Always report it: it is the ceiling a fixed rule can reach.
 
 ## Experiment protocol
 
@@ -70,6 +78,9 @@ One episode is one opportunity. One step is one day. An episode ends when the de
 3. Train DQN and PPO with 5 seeds each. Tune only on validation customers.
 4. Open the test customers once, at the end. Report win rate, value per deal, actions per deal, days to close, and return, with 95% confidence intervals versus the tuned salesperson.
 5. Report behavior too: how often the agent uses the preferred channel and how often it contacts before a requested follow-up date.
+6. Experiments: E1 per industry, E2 transfer (train on one industry, test unchanged on another), E3 generalist (if time), E4 privileged-agent headroom check.
+7. Write the expected result in `docs/FINDINGS.md` before running each experiment.
+8. Each industry gets a fresh test seed range; never reuse 2,000,000+ (v3) or 3,000,000+ (v4).
 
 ## Demo
 
