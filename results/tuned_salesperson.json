@@ -1,6 +1,11 @@
 {
-  "cadence_small": 1,
+  "cadence_small": 2,
   "cadence_big": 1,
-  "first_channel": "email",
-  "pause_after_pushback": 5
+  "first_channel": "call",
+  "pause_after_pushback": 3,
+  "quote_small": 0,
+  "quote_big": 0,
+  "new_bump": 1,
+  "after_objection": 2,
+  "deadline_days": 0
 }

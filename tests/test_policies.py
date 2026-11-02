@@ -108,3 +108,27 @@ def test_salesperson_backs_off_after_pushback():
     assert [p.act(obs, mask) for _ in range(3)] == [WAIT, WAIT, WAIT]
     obs[IDX["reply_pushback"]] = 0.0
     assert p.act(obs, mask) != WAIT            # back to daily contact
+
+
+def test_salesperson_price_levels():
+    from crm_rl.customer import QUOTE_5, QUOTE_10, QUOTES
+    from crm_rl.env import OBS_NAMES, OBS_SIZE
+    idx = {n: i for i, n in enumerate(OBS_NAMES)}
+    mask = np.array([True, True, True, True, True, True])
+
+    def quote(policy, **features):
+        obs = np.zeros(OBS_SIZE, np.float32)
+        obs[idx["is_existing"]] = 1.0
+        for k, v in features.items():
+            obs[idx[k]] = v
+        policy.reset(np.random.default_rng(0))
+        return policy.act(obs, mask)
+    p = RuleBasedSalesperson(quote_small=0, quote_big=1, new_bump=1, after_objection=0, deadline_days=10)
+    assert quote(p, deal_value=0.2) == QUOTE
+    assert quote(p, deal_value=0.8) == QUOTE_5
+    assert quote(p, deal_value=0.8, is_existing=0.0) == QUOTE_10
+    assert quote(p, deal_value=0.2, reply_price_objection=1.0, last_quote_discount=0.5) == QUOTE_10
+    days = lambda d: d / RuleBasedSalesperson.max_days
+    assert quote(p, deal_value=0.2, decision_known=1.0, days_until_decision=days(8)) == QUOTE_10
+    assert quote(p, deal_value=0.2, decision_known=1.0, days_until_decision=days(30)) == QUOTE
+    assert len(QUOTES) == 3

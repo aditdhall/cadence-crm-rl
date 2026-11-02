@@ -20,6 +20,7 @@ from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.dqn.policies import DQNPolicy, QNetwork
 
 from crm_rl.config import DEFAULT_CONFIG, SimConfig
+from crm_rl.customer import CALL, QUOTES
 from crm_rl.env import OBS_NAMES, OBS_SIZE, SalesEnv
 from crm_rl.policies import Policy
 from crm_rl.splits import TRAIN
@@ -30,10 +31,11 @@ _BLOCKED = -1e8
 
 
 def mask_from_obs(obs: np.ndarray) -> np.ndarray:
-    """Valid actions [call, email, quote, wait] for a batch of observations."""
+    """Valid actions [call, email, quote x3, wait] for a batch of observations."""
     obs = np.atleast_2d(obs)
     ones = np.ones(len(obs), dtype=bool)
-    return np.stack([obs[:, _PHONE] > 0.5, ones, obs[:, _QUOTE] > 0.5, ones], axis=1)
+    quote = obs[:, _QUOTE] > 0.5
+    return np.stack([obs[:, _PHONE] > 0.5, ones, quote, quote, quote, ones], axis=1)
 
 
 class History:
@@ -119,8 +121,9 @@ class MaskedQNetwork(QNetwork):
     def forward(self, obs: th.Tensor) -> th.Tensor:
         q = super().forward(obs)
         valid = th.ones_like(q, dtype=th.bool)
-        valid[:, 0] = obs[:, _PHONE] > 0.5
-        valid[:, 2] = obs[:, _QUOTE] > 0.5
+        valid[:, CALL] = obs[:, _PHONE] > 0.5
+        for a in QUOTES:
+            valid[:, a] = obs[:, _QUOTE] > 0.5
         return q.masked_fill(~valid, _BLOCKED)
 
 

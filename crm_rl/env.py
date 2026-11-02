@@ -1,23 +1,26 @@
 """Gymnasium environment: one episode is one opportunity, one step is one day.
 
 The agent sees only what a salesperson could see in the CRM. The customer's
-interest, patience, preferred channel and budget freeze stay hidden.
+interest, patience, preferred channel, price sensitivity and budget freeze
+stay hidden; the decision date becomes visible once the customer mentions it.
 """
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
 from crm_rl.config import DEFAULT_CONFIG, SimConfig
-from crm_rl.customer import (CALL, EMAIL, N_ACTIONS, QUOTE, WAIT, Customer,
+from crm_rl.customer import (CALL, EMAIL, N_ACTIONS, QUOTES, WAIT, Customer,
                              Outcome, Reply, sample_profile)
 from crm_rl.splits import TRAIN
 
 OBS_NAMES = (
     "is_existing", "phone_permission", "deal_value", "engagement", "days_since_contact",
     "reply_none", "reply_positive", "reply_negative", "reply_no_answer", "reply_pushback",
+    "reply_price_objection",
     "last_channel_call", "last_channel_email", "contacts_last_7_days",
     "quote_requested", "followup_pending", "days_until_followup", "day",
     "call_answer_rate", "email_answer_rate", "pushbacks_so_far",
+    "decision_known", "days_until_decision", "last_quote_discount", "quotes_declined",
 )
 OBS_SIZE = len(OBS_NAMES)
 # Days since last contact is capped at two weeks so each single day is a
@@ -66,14 +69,14 @@ class SalesEnv(gym.Env):
             action = WAIT
 
         info = c.step(action)
-        cost = {CALL: cfg.cost_call, EMAIL: cfg.cost_email, QUOTE: cfg.cost_quote, WAIT: 0.0}[action]
+        cost = {CALL: cfg.cost_call, EMAIL: cfg.cost_email, WAIT: 0.0}.get(action, cfg.cost_quote)
         reward = info.value_won - cost - (cfg.early_contact_penalty if info.early_contact else 0.0)
 
         used_preferred = None
         if action in (CALL, EMAIL):
             used_preferred = (action == CALL) == c.profile.prefers_call
-        # Day 60 is a real deadline (the deal is lost and the day is observed),
-        # so it ends the episode like a win or loss rather than truncating it.
+        # The day limit is a real deadline (the deal is lost and the day is
+        # observed), so it ends the episode like a win or loss, not a truncation.
         terminated = info.outcome != Outcome.OPEN
         return self._obs(), float(reward), terminated, False, {
             "invalid_action": invalid,
@@ -84,6 +87,7 @@ class SalesEnv(gym.Env):
             "outcome": info.outcome,
             "lost_reason": info.lost_reason,
             "value_won": info.value_won,
+            "discount": cfg.quote_discounts[QUOTES.index(action)] if action in QUOTES else None,
             "day": c.day,
         }
 
@@ -96,6 +100,7 @@ class SalesEnv(gym.Env):
         c, cfg = self.customer, self.cfg
         reply = np.zeros(len(Reply))
         reply[int(c.last_reply)] = 1.0
+        until = c.days_until_decision
         return np.array([
             float(c.profile.is_existing),
             float(c.profile.phone_permission),
@@ -113,5 +118,9 @@ class SalesEnv(gym.Env):
             c.answer_rate(CALL),
             c.answer_rate(EMAIL),
             min(c.pushbacks, 5) / 5,
+            float(c.decision_known),
+            0.0 if until is None else min(until, cfg.max_days) / cfg.max_days,
+            0.0 if c.last_discount is None else c.last_discount / max(cfg.quote_discounts),
+            min(c.quotes_declined, 3) / 3,
         ], dtype=np.float32)
 

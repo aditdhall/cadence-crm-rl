@@ -1,7 +1,7 @@
 """Simulated customer for one sales opportunity.
 
 The customer has a hidden profile (interest, patience, preferred channel,
-budget freeze) and a visible state (engagement, replies, requests). Each call
+price sensitivity, decision date, budget freeze) and a visible state (engagement, replies, requests). Each call
 to `Customer.step` is one day: the salesperson takes one action, the customer
 reacts, and the day ends.
 """
@@ -12,9 +12,10 @@ import numpy as np
 
 from crm_rl.config import SimConfig
 
-CALL, EMAIL, QUOTE, WAIT = 0, 1, 2, 3
-ACTION_NAMES = ("call", "email", "quote", "wait")
-N_ACTIONS = 4
+CALL, EMAIL, QUOTE, QUOTE_5, QUOTE_10, WAIT = 0, 1, 2, 3, 4, 5
+ACTION_NAMES = ("call", "email", "quote", "quote_5", "quote_10", "wait")
+N_ACTIONS = 6
+QUOTES = (QUOTE, QUOTE_5, QUOTE_10)   # list price, 5% off, 10% off (see cfg.quote_discounts)
 
 
 class Reply(IntEnum):
@@ -23,6 +24,7 @@ class Reply(IntEnum):
     NEGATIVE = 2
     NO_ANSWER = 3
     PUSHBACK = 4    # "busy, you're contacting me too often" (not the same as "not interested")
+    PRICE_OBJECTION = 5   # quote declined: "too expensive, can you do better?"
 
 
 class Outcome(IntEnum):
@@ -43,6 +45,8 @@ class CustomerProfile:
     deal_value: float         # normalized 0..1
     freeze_day: int | None    # hidden; day the budget freezes, or None
     ready_day: int = 0        # hidden; day the buying window opens (0 = ready now)
+    price_sensitivity: float = 0.0     # hidden, 0..1: how much a discount helps
+    decision_day: int | None = None    # hidden until mentioned; decides by then, with us or not
 
 
 def sample_profile(rng: np.random.Generator, cfg: SimConfig) -> CustomerProfile:
@@ -54,6 +58,11 @@ def sample_profile(rng: np.random.Generator, cfg: SimConfig) -> CustomerProfile:
     trucks = int(rng.integers(t_lo, t_hi + 1))
     freeze = bool(rng.random() < cfg.p_budget_freeze)
     not_ready = bool(rng.random() < cfg.p_not_ready)
+    ready_day = int(rng.integers(cfg.ready_day_range[0], cfg.ready_day_range[1] + 1)) if not_ready else 0
+    p_price = (cfg.p_price_driven_base + (0.0 if is_existing else cfg.p_price_driven_new)
+               + cfg.p_price_driven_per_value * trucks / t_hi)
+    price_driven = bool(rng.random() < p_price)
+    w_lo, w_hi = cfg.decision_window_range
     return CustomerProfile(
         is_existing=is_existing,
         phone_permission=bool(rng.random() < p_phone),
@@ -64,7 +73,10 @@ def sample_profile(rng: np.random.Generator, cfg: SimConfig) -> CustomerProfile:
         trucks=trucks,
         deal_value=trucks / t_hi,
         freeze_day=int(rng.integers(1, cfg.max_days + 1)) if freeze else None,
-        ready_day=int(rng.integers(cfg.ready_day_range[0], cfg.ready_day_range[1] + 1)) if not_ready else 0,
+        ready_day=ready_day,
+        price_sensitivity=float(rng.uniform(*(cfg.price_driven_sensitivity if price_driven
+                                              else cfg.other_sensitivity))),
+        decision_day=ready_day + int(rng.integers(w_lo, w_hi + 1)),
     )
 
 
@@ -97,6 +109,9 @@ class Customer:
         self.pushbacks = 0
         self.tries = {CALL: 0, EMAIL: 0}
         self.answers = {CALL: 0, EMAIL: 0}
+        self.quotes_declined = 0
+        self.last_discount: float | None = None   # discount on the last quote sent
+        self.decision_known = False               # customer has mentioned their decision date
         self.outcome = Outcome.OPEN
         self.lost_reason: str | None = None
 
@@ -117,14 +132,17 @@ class Customer:
         """Share of contacts on this channel that got any reply, starting from 1/2."""
         return (self.answers[channel] + 1) / (self.tries[channel] + 2)
 
+    @property
+    def days_until_decision(self) -> int | None:
+        """Visible only once the customer has mentioned the date."""
+        if not self.decision_known or self.profile.decision_day is None:
+            return None
+        return max(0, self.profile.decision_day - self.day)
+
     def valid_actions(self) -> np.ndarray:
         """Action mask: no call without phone permission, no unrequested quote."""
-        return np.array([
-            self.profile.phone_permission,
-            True,
-            self.quote_requested,
-            True,
-        ], dtype=bool)
+        q = self.quote_requested
+        return np.array([self.profile.phone_permission, True, q, q, q, True], dtype=bool)
 
     # ------------------------------------------------------------------
     def step(self, action: int) -> StepInfo:
@@ -140,8 +158,8 @@ class Customer:
         if action in (CALL, EMAIL):
             early = self.followup_days_left > 0
             reply = self._contact(action, early)
-        elif action == QUOTE:
-            value_won = self._quote()
+        elif action in QUOTES:
+            value_won = self._quote(self.cfg.quote_discounts[QUOTES.index(action)])
 
         if not self.done:
             self._end_of_day()
@@ -189,6 +207,8 @@ class Customer:
             return reply
         self.answers[channel] += 1
         self.annoyance += cfg.annoyance_per_contact + early_extra
+        if not self.decision_known and self.rng.random() < cfg.p_reveal_decision:
+            self.decision_known = True
         excess = max(0.0, self.annoyance - p.patience)
 
         if reply == Reply.POSITIVE:
@@ -219,16 +239,26 @@ class Customer:
             self._lose("walked_away")
         return reply
 
-    def _quote(self) -> float:
-        cfg = self.cfg
+    def _quote(self, discount: float) -> float:
+        cfg, s = self.cfg, self.profile.price_sensitivity
         self.days_since_contact = 0
         self.days_unattended = 0
         self.contact_days.append(self.day)
         self.quote_requested = False
-        p_win = min(cfg.win_max, cfg.win_scale * self.engagement ** cfg.win_exponent)
+        self.last_discount = discount
+        boost = 1.0 + cfg.discount_win_boost * s * discount / 0.10
+        p_win = min(cfg.win_max, cfg.win_scale * self.engagement ** cfg.win_exponent * boost)
         if self.rng.random() < p_win:
             self.outcome = Outcome.WON
-            return self.profile.deal_value
+            return self.profile.deal_value * (1.0 - discount)
+        self.quotes_declined += 1
+        # A price-driven buyer may ask for a better offer instead of closing the door.
+        if discount < max(cfg.quote_discounts) and self.rng.random() < cfg.p_price_objection * s:
+            self.engagement = max(0.0, self.engagement - cfg.engagement_loss_price_objection)
+            self.last_reply = Reply.PRICE_OBJECTION
+            self.quote_requested = True
+            self.quote_request_age = 0
+            return 0.0
         self.engagement = max(0.0, self.engagement - cfg.engagement_loss_quote_declined)
         self.last_reply = Reply.NEGATIVE
         return 0.0
@@ -257,6 +287,8 @@ class Customer:
 
         if self.profile.freeze_day is not None and self.day >= self.profile.freeze_day:
             self._lose("budget_freeze")
+        elif self.profile.decision_day is not None and self.day >= self.profile.decision_day:
+            self._lose("competitor")
         elif self.day >= cfg.max_days:
             self._lose("timeout")
 

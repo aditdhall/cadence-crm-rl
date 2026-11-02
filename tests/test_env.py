@@ -105,8 +105,9 @@ def test_episodes_end_within_60_days_and_never_invalid():
         assert all(i["outcome"] == Outcome.OPEN for i in infos[:-1])
 
 
-def test_day_60_deadline_terminates_as_loss():
-    env = SalesEnv(cfg=SimConfig(p_lost_per_neglect_day=0.0, p_budget_freeze=0.0))
+def test_day_limit_terminates_as_loss():
+    env = SalesEnv(cfg=SimConfig(p_lost_per_neglect_day=0.0, p_budget_freeze=0.0,
+                                 decision_window_range=(500, 500)))
     env.reset(options={"customer_seed": 0})
     for day in range(CFG.max_days):
         _, r, term, trunc, info = env.step(WAIT)

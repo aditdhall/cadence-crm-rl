@@ -19,7 +19,6 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from crm_rl.customer import CALL, EMAIL                     # noqa: E402
 from crm_rl.evaluate import evaluate, summarize              # noqa: E402
 from crm_rl.hparams import FINAL_SEEDS                       # noqa: E402
 from crm_rl.policies import RandomPolicy, RuleBasedSalesperson  # noqa: E402
@@ -33,9 +32,7 @@ INK, MUTED, GRID = "#1f1f1e", "#6b6a63", "#e6e5e0"
 
 def tuned_salesperson():
     t = json.loads((RESULTS / "tuned_salesperson.json").read_text())
-    first = CALL if t["first_channel"] == "call" else EMAIL
-    return RuleBasedSalesperson(t["cadence_small"], t["cadence_big"], first,
-                                pause_after_pushback=t["pause_after_pushback"])
+    return RuleBasedSalesperson.from_settings(t)
 
 
 def main():

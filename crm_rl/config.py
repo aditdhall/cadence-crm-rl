@@ -9,7 +9,10 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class SimConfig:
     # --- Episode ---------------------------------------------------------
-    max_days: int = 60
+    # v4: 120 days. At 60 days the calendar cutoff ended ~58% of opportunities
+    # whatever the salesperson did; real losses come from the customer's own
+    # decision date (below), so the cutoff is now only a safety stop.
+    max_days: int = 120
 
     # --- Customer mix (hidden profile, drawn once per opportunity) -------
     p_existing: float = 0.5                      # share of existing customers
@@ -31,6 +34,10 @@ class SimConfig:
     not_ready_positive_scale: float = 0.3        # before then, replies are mostly lukewarm
     p_states_timeframe: float = 0.6              # an answering not-ready customer says when
                                                  # ("talk to me after the 15th") -> follow-up date
+
+    # --- Decision date (v4): the customer decides by then, with us or a competitor
+    decision_window_range: tuple = (30, 100)     # days after the buying window opens
+    p_reveal_decision: float = 0.25              # chance an answered contact mentions the date
 
     # --- Replies to a call or email --------------------------------------
     p_answer_preferred: float = 0.8              # chance of any reply on preferred channel
@@ -73,6 +80,21 @@ class SimConfig:
     win_exponent: float = 2.0
     win_max: float = 0.95
     engagement_loss_quote_declined: float = 0.15
+
+    # --- Price (v4): a quote can carry a discount -----------------------------
+    # Price-driven buyers win more often with a discount; others barely react,
+    # so a discount just gives margin away. Larger fleets and new customers are
+    # more often price-driven (visible hints), but sensitivity itself is hidden.
+    quote_discounts: tuple = (0.0, 0.05, 0.10)   # list price, 5% off, 10% off
+    p_price_driven_base: float = 0.20
+    p_price_driven_new: float = 0.20             # extra for new customers
+    p_price_driven_per_value: float = 0.30       # extra x deal value (0.1 .. 1.0)
+    price_driven_sensitivity: tuple = (0.6, 1.0)
+    other_sensitivity: tuple = (0.0, 0.15)
+    discount_win_boost: float = 1.0              # P(win) x (1 + boost * sensitivity * discount / 10%)
+    p_price_objection: float = 0.6               # x sensitivity: a declining buyer says
+                                                 # "too expensive" and wants a better offer
+    engagement_loss_price_objection: float = 0.05
 
     # --- Reward ----------------------------------------------------------
     # Deal values are normalized so one truck = 0.1. Action costs are kept

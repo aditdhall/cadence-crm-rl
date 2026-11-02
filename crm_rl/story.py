@@ -1,18 +1,21 @@
 """Plain-language descriptions of an opportunity, day by day, for the demo."""
-from crm_rl.customer import CALL, EMAIL, QUOTE, WAIT, Outcome, Reply
+from crm_rl.customer import CALL, EMAIL, QUOTE, QUOTE_5, QUOTE_10, QUOTES, WAIT, Outcome, Reply
 
-ACTION_TEXT = {CALL: "📞 Call", EMAIL: "✉️ Email", QUOTE: "📄 Send quote", WAIT: "· wait"}
+ACTION_TEXT = {CALL: "📞 Call", EMAIL: "✉️ Email", QUOTE: "📄 Quote at list price",
+               QUOTE_5: "📄 Quote, 5% off", QUOTE_10: "📄 Quote, 10% off", WAIT: "· wait"}
 REPLY_TEXT = {
     Reply.POSITIVE: "👍 positive reply",
     Reply.NEGATIVE: "👎 not interested right now",
     Reply.NO_ANSWER: "… no answer",
     Reply.PUSHBACK: "✋ “busy, you’re contacting me too often”",
+    Reply.PRICE_OBJECTION: "💲 “too expensive, can you do better?”",
 }
 LOST_TEXT = {
     "walked_away": "❌ customer walked away (too much pressure)",
     "went_cold": "❌ customer went cold (no contact for too long)",
     "budget_freeze": "❌ budget frozen (nobody could have won this)",
-    "timeout": "⌛ 60 days passed without a deal",
+    "competitor": "❌ decision date passed: bought from a competitor",
+    "timeout": "⌛ 120 days passed without a deal",
 }
 
 
@@ -28,7 +31,7 @@ def describe_day(step: dict, prev: dict | None) -> str:
         parts.append(f"📅 asks to talk again in {step['followup_days_left']} days")
     if step["quote_requested"] and not (prev and prev["quote_requested"]):
         parts.append("💬 asks for a quote")
-    if step["action"] == QUOTE and step["outcome"] != Outcome.WON:
+    if step["action"] in QUOTES and step["outcome"] != Outcome.WON:
         parts.append("quote declined")
     if step["outcome"] == Outcome.WON:
         parts.append(f"🎉 deal won ({step['value_won'] * 10:.0f} trucks)")

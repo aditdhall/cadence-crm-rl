@@ -2,6 +2,11 @@
 
 Runs only on VALIDATION customers. Test customers are not touched.
 
+Tuning has two stages: (1) contact rules (cadence, first channel, back-off
+after pushback) at list price; (2) price rules on top of the best contact
+rules (discount by deal size, extra for new customers, after "too
+expensive", near a stated decision date).
+
 Gate (must hold before any RL training), on mean return:
     tuned salesperson  >  random
     tuned salesperson  >  spam every day (ignoring follow-up dates)
@@ -31,6 +36,9 @@ from crm_rl.stats import paired_bootstrap_ci                           # noqa: E
 CADENCES = range(1, 7)
 PAUSES = (0, 1, 2, 3, 5, 7)
 FIRST_CHANNELS = (CALL, EMAIL)
+LEVELS = (0, 1, 2)            # list, 5% off, 10% off
+NEW_BUMPS = (0, 1)
+DEADLINES = (0, 10, 20)
 OUT = Path(__file__).resolve().parents[1] / "results"
 
 
@@ -51,16 +59,40 @@ def main():
         rows.append({"policy": policy.name, "cadence_small": small, "cadence_big": big,
                      "first_channel": "call" if ch == CALL else "email", "pause": pause,
                      **summarize(df)})
+    contact = pd.DataFrame(rows)
+    contact = contact[contact["cadence_small"].notna()]
+    c = contact.loc[contact["return"].idxmax()]
+    contact_rule = dict(cadence_small=int(c["cadence_small"]), cadence_big=int(c["cadence_big"]),
+                        first_channel=CALL if c["first_channel"] == "call" else EMAIL,
+                        pause_after_pushback=int(c["pause"]))
+    for qs, qb, bump, obj, dl in itertools.product(LEVELS, LEVELS, NEW_BUMPS, LEVELS, DEADLINES):
+        if (qs, qb, bump, obj, dl) == (0, 0, 0, 0, 0):
+            continue   # already scored in stage 1
+        policy = RuleBasedSalesperson(**contact_rule, quote_small=qs, quote_big=qb, new_bump=bump,
+                                      after_objection=obj, deadline_days=dl)
+        df = evaluate(policy, VALIDATION, cfg)
+        per_customer[policy.name] = df["return"].to_numpy()
+        rows.append({"policy": policy.name, "cadence_small": c["cadence_small"],
+                     "cadence_big": c["cadence_big"], "first_channel": c["first_channel"],
+                     "pause": c["pause"], **summarize(df)} | dict(
+                        quote_small=qs, quote_big=qb, new_bump=bump, after_objection=obj, deadline_days=dl))
     table = pd.DataFrame(rows)
+    for k in ("quote_small", "quote_big", "new_bump", "after_objection", "deadline_days"):
+        table[k] = table[k].fillna(0) if k in table else 0
+    table.loc[table["cadence_small"].isna(), ["quote_small", "quote_big", "new_bump",
+                                              "after_objection", "deadline_days"]] = None
 
     sales = table[table["cadence_small"].notna()]
     best = sales.loc[sales["return"].idxmax()]
+    print(f"Stage 1 best contact rule: {c['policy']} (return {c['return']:.3f})")
 
     OUT.mkdir(exist_ok=True)
     table.to_csv(OUT / f"baselines_validation{suffix}.csv", index=False)
     (OUT / f"tuned_salesperson{suffix}.json").write_text(json.dumps(
         {"cadence_small": int(best["cadence_small"]), "cadence_big": int(best["cadence_big"]),
-         "first_channel": best["first_channel"], "pause_after_pushback": int(best["pause"])},
+         "first_channel": best["first_channel"], "pause_after_pushback": int(best["pause"]),
+         **{k: int(best[k]) for k in ("quote_small", "quote_big", "new_bump",
+                                      "after_objection", "deadline_days")}},
         indent=2))
 
     pd.set_option("display.width", 200)

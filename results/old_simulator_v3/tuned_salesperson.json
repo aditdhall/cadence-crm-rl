@@ -1,0 +1,6 @@
+{
+  "cadence_small": 1,
+  "cadence_big": 1,
+  "first_channel": "email",
+  "pause_after_pushback": 5
+}

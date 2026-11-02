@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from crm_rl.agents import AgentPolicy, load_model           # noqa: E402
-from crm_rl.customer import CALL, EMAIL                    # noqa: E402
 from crm_rl.env import SalesEnv                            # noqa: E402
 from crm_rl.evaluate import run_episode                    # noqa: E402
 from crm_rl.hparams import FINAL_SEEDS, GRID               # noqa: E402
@@ -39,9 +38,7 @@ def agent(market: str, algo: str, seed: int) -> AgentPolicy:
 def salesperson(tuned_for: str) -> RuleBasedSalesperson:
     name = "tuned_salesperson.json" if tuned_for == "A" else f"tuned_salesperson_market_{tuned_for}.json"
     t = json.loads((RESULTS / name).read_text())
-    return RuleBasedSalesperson(t["cadence_small"], t["cadence_big"],
-                                CALL if t["first_channel"] == "call" else EMAIL,
-                                pause_after_pushback=t["pause_after_pushback"])
+    return RuleBasedSalesperson.from_settings(t)
 
 
 def play(market: str, policy, customer: int) -> dict:

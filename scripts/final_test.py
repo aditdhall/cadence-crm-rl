@@ -20,7 +20,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from crm_rl.agents import AgentPolicy, load_model                       # noqa: E402
-from crm_rl.customer import CALL, EMAIL                                 # noqa: E402
 from crm_rl.evaluate import evaluate                                    # noqa: E402
 from crm_rl.hparams import FINAL_SEEDS, GRID                            # noqa: E402
 from crm_rl.markets import MARKETS                                      # noqa: E402
@@ -34,9 +33,7 @@ CHOSEN = json.loads((RESULTS / "chosen_settings.json").read_text())
 
 def salesperson(path: Path) -> RuleBasedSalesperson:
     t = json.loads(path.read_text())
-    return RuleBasedSalesperson(t["cadence_small"], t["cadence_big"],
-                                CALL if t["first_channel"] == "call" else EMAIL,
-                                pause_after_pushback=t["pause_after_pushback"])
+    return RuleBasedSalesperson.from_settings(t)
 
 
 def jobs_for(market: str):

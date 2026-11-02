@@ -14,6 +14,10 @@ Short running log of results and honest limitations. Updated as the project goes
   salesperson); market-shift experiment trained. Step 4 done.
 - 2026-10-26: Test customers opened once (Step 5).
 - 2026-10-26: Streamlit demo (Step 6): `app/demo.py`. 56 tests pass.
+- 2026-11-01: Simulator v4 tried (120 days, hidden decision date, priced
+  quotes). Gate passed, but the headroom check found no room above the tuned
+  salesperson, so no RL was trained on v4. See "Simulator v4" below. v3
+  results moved to `results/old_simulator_v3/` and stay the headline results.
 
 ## Simulator design decisions
 
@@ -322,9 +326,65 @@ evidence. The evidence is the 2,000-customer test above.
 - The best fixed rules are close together (daily 0.137 vs tuned 0.138), so
   the salesperson baseline is not sensitive to its exact settings.
 
+## Simulator v4 (2026-11-01): longer deals and priced quotes, stopped at the headroom check
+
+**Why.** After the v3 test, a check on validation customers showed the 60-day
+cutoff ended ~58% of all opportunities (85% of losses), whatever either side
+did. With the same v3 policies at 120 days: salesperson win rate 31% → 48%,
+PPO 31% → 47%. A longer limit makes the numbers more realistic but moves both
+sides together, so v4 also added decisions a fixed rule might handle badly.
+
+**Changes** (all in `crm_rl/config.py`, tests in `tests/`, 61 pass):
+- 120-day safety limit. Each customer has a hidden decision date (30–100 days
+  after their buying window opens); after it they buy from a competitor. An
+  answered contact mentions the date with chance 0.25, then it is visible.
+- Quotes at list, 5% off or 10% off (6 actions). Hidden price sensitivity:
+  price-driven buyers (more often new customers and larger fleets) win much
+  more often with a discount; others barely react, so a discount gives margin
+  away. A declining price-driven buyer may say "too expensive, can you do
+  better?" and keep the quote request open.
+- Salesperson gets matching price rules (discount by deal size, extra for new
+  customers, after "too expensive", near a stated decision date), tuned in a
+  second stage on validation customers (595 rules in total).
+- Fresh test range for v4 (3,000,000–3,001,999); the v3 test range is not reused.
+
+**Gate (validation, 1,000 customers): pass.** Tuned salesperson (contact
+every 2 days for small deals, daily for big, call first, 3-day pause after
+pushback; list price, 5% off for new customers, 10% after "too expensive"):
+return 0.187, win 41.2%. Minus random +0.395 [+0.370, +0.420]; minus daily
+spam +0.682 [+0.647, +0.717].
+
+**Headroom check: no room.** Pre-agreed rule: train only if a salesperson
+that sees hidden traits beats the tuned rule by about 25% or more.
+
+| Cheating rule sees | Return | Win rate | vs tuned |
+|---|---|---|---|
+| (tuned salesperson, sees nothing hidden) | 0.187 | 41.2% | — |
+| price sensitivity (picks best discount) | 0.184 | 41.8% | −2% |
+| contact appetite, buying window, channel | 0.187 | 40.0% | +0% |
+| both | 0.186 | 41.3% | −0% |
+
+**Why.** The bottleneck is getting a customer engaged enough to ask for a
+quote before their decision date, not the quote itself: the salesperson
+sends 0.75 quotes per customer, 65% of won deals close on the first quote, and
+a declined customer usually asks again later. Price only matters after the
+request, and then persistence (re-quoting, discounting after "too
+expensive") already recovers most price-driven buyers. Getting engaged is a
+pacing problem that a well-tuned cadence already handles. Decision: no RL
+training on v4; v3 remains the reported result. Data:
+`results/baselines_validation.csv`, `results/tuned_salesperson.json`,
+`scripts/headroom_check.py`.
+
+**Lesson for the paper.** Adding realistic detail does not by itself create
+room for learning. RL has an edge only when the best action depends on
+information a fixed rule cannot use well; in single-opportunity follow-up,
+a tuned cadence is close to optimal in every variant tried (v1–v4).
+
 ## Future work
 
-- Multiple open deals per customer, pricing/negotiation, more channels,
+- Many open opportunities with limited daily time (deciding *which* lead to
+  work today), the variant most likely to give RL room after v1–v4.
+- Multiple open deals per customer, more channels,
   fitting simulator parameters to real CRM history, agents with memory
   (recurrent policies) for longer customer histories.
 

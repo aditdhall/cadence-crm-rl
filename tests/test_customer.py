@@ -337,3 +337,68 @@ def test_pushback_is_not_disinterest():
         before = c.engagement
         if c.step(EMAIL).reply == Reply.PUSHBACK:
             assert c.engagement == before and c.pushbacks == 1
+
+
+# --- v4: price and decision date -------------------------------------------------
+
+def test_discount_helps_price_driven_buyers_and_costs_margin():
+    from crm_rl.customer import QUOTE_10
+
+    def win_rate(action, sensitivity):
+        wins = 0
+        for s in range(N):
+            c = make(s, start_engagement=0.6, price_sensitivity=sensitivity)
+            c.quote_requested = True
+            wins += c.step(action).outcome == Outcome.WON
+        return wins / N
+    assert win_rate(QUOTE_10, 0.9) > 1.5 * win_rate(QUOTE, 0.9)
+    assert abs(win_rate(QUOTE_10, 0.0) - win_rate(QUOTE, 0.0)) < 0.03
+    c = make(0, start_engagement=1.0)
+    c.quote_requested = True
+    assert c.step(QUOTE_10).value_won == pytest.approx(BASE.deal_value * 0.9)
+
+
+def test_price_objection_keeps_the_request_open():
+    from crm_rl.customer import QUOTE_10
+    objections = 0
+    for s in range(500):
+        c = make(s, start_engagement=0.0, price_sensitivity=1.0)
+        c.quote_requested = True
+        c.step(QUOTE)
+        if c.last_reply == Reply.PRICE_OBJECTION:
+            objections += 1
+            assert c.quote_requested and c.valid_actions()[QUOTE_10]
+    assert 0.4 * 500 < objections < 0.8 * 500
+    calm = make(0, start_engagement=0.0, price_sensitivity=0.0)
+    calm.quote_requested = True
+    calm.step(QUOTE)
+    assert calm.last_reply == Reply.NEGATIVE and not calm.quote_requested
+    top = make(0, start_engagement=0.0, price_sensitivity=1.0)   # nothing better to offer
+    top.quote_requested = True
+    top.step(QUOTE_10)
+    assert top.last_reply == Reply.NEGATIVE
+
+
+def test_decision_date_loses_to_competitor_and_is_revealed_by_talking():
+    c = make(0, decision_day=5, cfg=replace(CFG, p_lost_per_neglect_day=0.0))
+    for _ in range(5):
+        c.step(WAIT)
+    assert c.lost_reason == "competitor"
+    assert c.days_until_decision is None
+    told = 0
+    for s in range(500):
+        c = make(s, decision_day=50, cfg=replace(CFG, p_answer_preferred=1.0, p_reveal_decision=0.5))
+        c.step(CALL)
+        told += c.decision_known
+        if c.decision_known:
+            assert c.days_until_decision == 49
+    assert 0.35 * 500 < told < 0.65 * 500
+
+
+def test_new_and_big_customers_are_more_often_price_driven():
+    rng = np.random.default_rng(3)
+    ps = [sample_profile(rng, CFG) for _ in range(N)]
+    driven = lambda group: np.mean([p.price_sensitivity >= CFG.price_driven_sensitivity[0] for p in group])
+    assert driven([p for p in ps if not p.is_existing]) > driven([p for p in ps if p.is_existing])
+    assert driven([p for p in ps if p.deal_value >= 0.6]) > driven([p for p in ps if p.deal_value <= 0.4])
+    assert all(p.decision_day > p.ready_day for p in ps)
