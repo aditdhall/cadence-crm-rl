@@ -21,6 +21,9 @@ Short running log of results and honest limitations. Updated as the project goes
   agent as a guidance tool for new and intermediate reps, evidence-based rep
   profiles and industries calibrated on public data. Sources checked in
   `docs/SOURCE_CHECK.md`; datasets recorded in `data/SOURCES.md`.
+- 2026-11-02: v5 complete on validation (gate, E1–E4, sensitivity) and the v5 test
+  customers opened once: PPO ties the top performer in every industry, transfers
+  and generalizes as well as it, far above typical reps; does not clearly beat it.
 
 ## Simulator design decisions
 
@@ -846,6 +849,97 @@ Against the expectations written beforehand:
    stays close to the best a policy can do from visible signals.
 4. **DQN** is consistently weaker than PPO and transfers poorly; PPO is the
    recommended algorithm.
+
+## v5 one-time test (opened 2026-11-02)
+
+`scripts/v5_final_test.py` was committed (fa6ed1e) before the run and refuses
+to run twice. 2,000 fresh test customers per target (bank 4,000,000+, Olist
+4,100,000+, SaaS 4,200,000+, trucks 4,300,000+); 194 evaluations. Full tables
+with every metric: `results/test_v5/REPORT.md`; per-customer data:
+`results/test_v5/per_customer.npz`. A dry run of the same script on
+validation reproduced all earlier validation numbers.
+
+**E1 (test): each industry, Δ vs R3 tuned there.**
+
+| Industry | R1 typical | R2 sequence | R3 top performer | PPO (Δ) | DQN (Δ) |
+|---|---|---|---|---|---|
+| Bank | 0.109 (11% won) | 0.269 (29%) | 0.453 (49%) | 0.453 (+0.000 [−0.014, +0.014]) | 0.425 (−0.028 [−0.046, −0.011]) |
+| Olist | 0.049 (6%) | 0.087 (11%) | 0.336 (40%) | 0.341 (+0.005 [−0.012, +0.024]) | 0.308 (−0.028 [−0.047, −0.011]) |
+| SaaS | 0.085 (9%) | 0.168 (18%) | 0.393 (44%) | 0.399 (+0.005 [−0.012, +0.021]) | 0.363 (−0.030 [−0.046, −0.014]) |
+
+- **PPO ties the top performer in every industry,** with CIs within ±0.024. It
+  wins 42–49% of opportunities, against 6–11% for a typical rep (4–9×).
+- **DQN is 7–8% below the top performer,** CIs excluding zero.
+- **Behavior:**
+  - Neither PPO nor R3 contacts before a requested date (0.0%).
+  - PPO uses the customer's preferred channel less often than R3 (bank 71%
+    vs 78%, Olist 51% vs 72%, SaaS 58% vs 67%).
+  - In Olist PPO takes more actions per deal (35.6 vs 28.2) for the same
+    return.
+
+**E2 (test): transfer.** Gap = R3's loss − PPO's loss; positive means PPO lost
+less.
+
+| Source → target | R3 loss | PPO loss | Gap [95% CI] | DQN gap [95% CI] |
+|---|---|---|---|---|
+| **bank → Olist** | 0.026 | 0.016 | +0.010 [−0.015, +0.034] | −0.413 [−0.675, −0.184] |
+| **bank → SaaS** | 0.018 | −0.002 | +0.020 [−0.002, +0.042] | −0.188 [−0.321, −0.075] |
+| Olist → SaaS | 0.010 | −0.002 | +0.011 [−0.008, +0.032] | −0.072 [−0.141, −0.012] |
+| SaaS → Olist | 0.005 | −0.011 | +0.016 [−0.005, +0.039] | −0.007 [−0.032, +0.020] |
+| Olist → bank | 0.028 | 0.035 | −0.007 [−0.029, +0.015] | −0.069 [−0.122, −0.019] |
+| SaaS → bank | 0.005 | 0.042 | **−0.037 [−0.073, −0.002]** | −0.060 [−0.117, −0.017] |
+
+- **The rule barely breaks:** it loses 1–8% when moved, even less than on
+  validation.
+- **PPO:**
+  - Loses less in 4 of 6 pairs, and in both primary pairs (bank → Olist,
+    bank → SaaS). No pair is significant in PPO's favor; bank → SaaS comes
+    closest (+0.020 [−0.002, +0.042]).
+  - Moving into the bank, PPO loses more than the rule; SaaS → bank is
+    significant against PPO.
+  - Validation's one significant pair (Olist → SaaS) is not significant on test.
+- **DQN** transfers worse than the rule in 5 of 6 pairs.
+
+**E3 (test): generalist, Δ vs one rule tuned on the mix.**
+
+| Where | Mix rule | Rule tuned there | PPO generalist (Δ) | PPO specialist |
+|---|---|---|---|---|
+| Bank | 0.445 | 0.453 | 0.445 (+0.000 [−0.019, +0.020]) | 0.453 |
+| Olist | 0.338 | 0.336 | 0.352 (+0.014 [−0.005, +0.032]) | 0.341 |
+| SaaS | 0.395 | 0.393 | 0.408 (+0.013 [−0.004, +0.027]) | 0.399 |
+| **Trucks (holdout)** | 0.118 | 0.129 (v3) | **0.130 (+0.012 [−0.002, +0.026])** | 0.129 (v3 PPO) |
+
+- **The generalist** is never told the industry, yet it equals or beats the
+  specialists. On the unseen truck market it matches both the truck-tuned rule
+  and a PPO trained on trucks.
+- **Pre-registered headline rule** (generalist beats the mix rule on the
+  holdout with CI excluding zero): **not met**, although close (+0.012,
+  lower bound −0.002). On test, the generalist's point estimate is ahead of
+  the mix rule in all four places, by 0–4%.
+- **The DQN generalist** is 7–36% below the mix rule everywhere.
+
+**Test vs validation:** every conclusion is the same. Returns are 2–10% lower
+on test for all policies alike (different customers). No result flipped sign
+in a way that changes a conclusion. The only change is validation's single
+significant transfer pair, which became non-significant.
+
+**Final conclusions of v5 (test):**
+1. PPO, trained without hand-written rules, matches a top-performer rule tuned
+   on each industry, and beats evidence-based typical and sequence reps by
+   4–9× in win rate. The size of that gap is a simulator extrapolation (step 5
+   caution).
+2. A single PPO trained on a mix of industries, without being told which,
+   matches specialists and transfers to an unseen market as well as an agent
+   trained there.
+3. RL does **not** clearly beat a well-tuned fixed playbook, in its own
+   industry or after an industry change. The playbook loses only 1–8% when
+   moved. "Fixed playbook breaks; agent adapts" is not supported. The
+   defensible claim is: "the learned agent reaches top-performer level
+   without hand-tuning and holds it across industries."
+4. The headroom above the best rule (+11–16%) needs information the CRM
+   doesn't show (E4).
+5. PPO is the recommended algorithm; DQN is consistently weaker and transfers
+   poorly.
 
 ## Future work
 
