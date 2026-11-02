@@ -337,3 +337,35 @@ def test_pushback_is_not_disinterest():
         before = c.engagement
         if c.step(EMAIL).reply == Reply.PUSHBACK:
             assert c.engagement == before and c.pushbacks == 1
+
+
+# --- v5 industry knobs (off by default) ------------------------------------------------
+
+def test_answer_scale_is_per_channel():
+    def answered(channel, **cfg_changes):
+        cfg = replace(CFG, **cfg_changes)
+        return np.mean([make(s, cfg=cfg).step(channel).reply != Reply.NO_ANSWER for s in range(N)])
+    assert answered(CALL, answer_scale_call=0.35) < 0.5 * answered(CALL)
+    assert abs(answered(EMAIL, answer_scale_call=0.35) - answered(EMAIL)) < 0.03
+
+
+def test_customer_reaches_out_when_ready():
+    cfg = replace(CFG, p_returns_when_ready=1.0, p_lost_per_neglect_day=0.0)
+    c = make(0, cfg=cfg, ready_day=20)
+    for _ in range(20):
+        c.step(WAIT)
+    assert c.inbound_days == [20] and c.last_reply == Reply.POSITIVE and c.days_unattended == 0
+    off = make(0, ready_day=20, cfg=replace(CFG, p_lost_per_neglect_day=0.0))
+    for _ in range(20):
+        off.step(WAIT)
+    assert off.inbound_days == []
+
+
+def test_not_ready_customers_can_be_protected_from_neglect_loss():
+    cfg = replace(CFG, neglect_loss_before_ready=False, p_lost_per_neglect_day=1.0)
+    c = make(0, cfg=cfg, ready_day=40)
+    for _ in range(39):
+        c.step(WAIT)
+    assert not c.done           # 39 days of silence, but not ready yet: still open
+    c.step(WAIT)                # day 40: ready, long neglected -> lost
+    assert c.lost_reason == "went_cold"

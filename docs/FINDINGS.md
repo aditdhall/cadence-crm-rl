@@ -463,6 +463,74 @@ step 4: in the v3 simulator a deal needs ~20 actions, so a rep who stops after
 the agent would look far better against R1 than reality supports. This is why
 R3 is always reported.
 
+## v5 step 4: industries calibrated to data (2026-11-01)
+
+**Method: simulated moments.**
+- **Replay.** For each industry a "replay" policy imitates how the reps behind
+  the data worked (`calibration/replay.py`):
+  - I1 bank: calls only, with the number of calls drawn from the real
+    distribution.
+  - I2 Olist: the R2 cadence (assumption).
+  - I3 SaaS: weekly follow-up until closed (assumption).
+- **Search.** `calibration/calibrate.py` runs the replay policy on 2,000
+  calibration customers (seeds 5,000,000+, separate from validation and test).
+  It searches a few dials per industry, one at a time over a grid, three
+  rounds, to bring the simulated statistics inside their tolerances.
+- **Where it lives.** The chosen dials, and every fixed setting with its source,
+  are in `crm_rl/industries.py`. The full table is in
+  `calibration/fit_report.md`.
+- **Tests.** `tests/test_industry_calibration.py` fails if any fitted target
+  drifts outside tolerance (80 tests pass).
+
+**Simulator additions (off by default, so the truck market is unchanged):**
+- Separate answer-rate scaling for calls and e-mails.
+- A not-ready customer can get in touch by themselves when ready (needed for
+  Olist's late wins).
+- Optionally, not-ready customers can't be lost to neglect.
+- Every deal in v5 is worth 1, so return ≈ win rate minus small action costs.
+
+**Fit (simulated vs. real, all inside tolerance unless noted):**
+- **I1 bank:** conversion 9.1% vs 9.2% (not contacted before) and 23.2% vs
+  23.1% (contacted before).
+- **I2 Olist:** lead-to-win 10.8% vs 10.5%; won within 30 / 90 / 150 days 7.4 /
+  8.3 / 9.5% vs 6.8 / 8.6 / 9.4%; days to win p25 / p75 / p90 7 / 43 / 156 vs
+  5.9 / 55 / 163. **Known miss:** median 19 days vs 14.7 ± 3.7. It is set mostly
+  by the assumed SDR cadence, not by any dial, and is allowed up to 1.5×
+  tolerance.
+- **I3 SaaS:** win rate 17.0% vs 18% (new) and 46.8% vs 45% (expansion); cycle
+  91 vs 91 days (new) and 53 vs 52 (expansion).
+
+**Things to state openly in the paper:**
+1. **Bank answer rate.** Fitting Baylor's 28% answer rate (real-estate agents
+   cold-calling strangers) made the bank's conversions unreachable: selling to
+   9–23% of clients in under 3 calls needs most calls answered. So 28% is only
+   compared for the bank, not fitted. The fitted bank answers 70% of calls; a
+   bank calling its own clients is not a cold call.
+2. **Bank conversion vs. number of calls does not match.** Real conversion falls
+   from 14.6% (1 call) to 3.9% (11+); simulated conversion *rises* to 18% at
+   6–10 calls, then 9% at 11+. The number of calls itself matches well (42% /
+   27% / 12% one / two / three calls vs 39% / 28% / 12%). The real decline is
+   most likely selection (reps keep calling hard clients), which our replay
+   lacks, since it plans its calls without looking at the client. The data
+   can't separate selection from fatigue, so the curve stays a check, not a
+   target. Consequence: in the simulated bank, extra calls help more than the
+   raw data suggests.
+3. **SaaS deals die of "no decision".** The SaaS fit needed every deal to have
+   a hidden day, spread evenly over 240 days, on which it dies unless closed
+   (the dial ended at its maximum). Without it, a rep who follows up weekly
+   wins too often and too slowly. The vendor data can't confirm this
+   mechanism.
+4. **Dials at the edge of their range.** The bank's "how warm a client must be
+   to take the offer" (0.2, the minimum) and its starting engagement are high.
+   In plain terms: the simulated bank customers are already warm, and the
+   offer is made on the first good call. SaaS's no-decision dial is at its
+   maximum. A dial at its limit means the simulator's structure, not just its
+   numbers, is being stretched.
+5. **Replay policies are assumptions.** Calibration fits each industry to the
+   assumed rep behavior, so a different replay assumption would give different
+   dials. Step 5's ±50% sensitivity check is meant to show whether conclusions
+   survive.
+
 ## Future work
 
 - Many open opportunities with limited daily time (deciding *which* lead to

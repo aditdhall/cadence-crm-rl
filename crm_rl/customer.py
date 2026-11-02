@@ -95,6 +95,7 @@ class Customer:
         self.followup_days_left = 0   # > 0 means a follow-up date is pending
         self.contact_days: list[int] = []
         self.pushbacks = 0
+        self.inbound_days: list[int] = []   # days the customer got in touch by themselves
         self.tries = {CALL: 0, EMAIL: 0}
         self.answers = {CALL: 0, EMAIL: 0}
         self.outcome = Outcome.OPEN
@@ -165,6 +166,7 @@ class Customer:
 
         preferred = (channel == CALL) == p.prefers_call
         p_answer = cfg.p_answer_preferred if preferred else cfg.p_answer_other
+        p_answer *= cfg.answer_scale_call if channel == CALL else cfg.answer_scale_email
         p_answer = float(np.clip(p_answer - penalty, 0.05, 1.0))
         p_positive = (cfg.positive_interest_weight * p.interest
                       + cfg.positive_engagement_weight * self.engagement - penalty)
@@ -249,7 +251,11 @@ class Customer:
                 self.quote_requested = False
                 self.engagement = max(0.0, self.engagement - cfg.engagement_loss_quote_expired)
 
-        if self.days_unattended > cfg.neglect_days:
+        p = self.profile
+        if p.ready_day and self.day == p.ready_day and self.rng.random() < cfg.p_returns_when_ready:
+            self._customer_reaches_out()
+
+        if self.days_unattended > cfg.neglect_days and (self.ready or cfg.neglect_loss_before_ready):
             self.engagement = max(0.0, self.engagement - cfg.engagement_decay_neglect)
             if self.rng.random() < cfg.p_lost_per_neglect_day:
                 self._lose("went_cold")
@@ -259,6 +265,20 @@ class Customer:
             self._lose("budget_freeze")
         elif self.day >= cfg.max_days:
             self._lose("timeout")
+
+    def _customer_reaches_out(self) -> None:
+        """Inbound: the customer's buying window opened and they get in touch."""
+        cfg = self.cfg
+        self.inbound_days.append(self.day)
+        self.last_reply = Reply.POSITIVE
+        self.days_since_contact = 0
+        self.days_unattended = 0
+        self.followup_days_left = 0
+        self.engagement += cfg.engagement_gain_positive * (1.0 - self.engagement)
+        if (not self.quote_requested and self.engagement >= cfg.quote_engagement_threshold
+                and self.rng.random() < cfg.p_quote_request):
+            self.quote_requested = True
+            self.quote_request_age = 0
 
     def _lose(self, reason: str) -> None:
         self.outcome = Outcome.LOST

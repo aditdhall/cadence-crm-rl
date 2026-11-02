@@ -31,10 +31,16 @@ class SimConfig:
     not_ready_positive_scale: float = 0.3        # before then, replies are mostly lukewarm
     p_states_timeframe: float = 0.6              # an answering not-ready customer says when
                                                  # ("talk to me after the 15th") -> follow-up date
+    p_returns_when_ready: float = 0.0            # v5: a not-ready customer gets in touch by
+                                                 # themselves when their window opens (inbound)
+    neglect_loss_before_ready: bool = True       # v5: False = a not-ready customer can't be lost
+                                                 # to neglect (nobody is buying yet)
 
     # --- Replies to a call or email --------------------------------------
     p_answer_preferred: float = 0.8              # chance of any reply on preferred channel
     p_answer_other: float = 0.4                  # ... on the other channel
+    answer_scale_call: float = 1.0               # v5: per-channel scaling of the two above,
+    answer_scale_email: float = 1.0              # calibrated per industry
     positive_interest_weight: float = 0.8        # P(positive | answered) grows with interest
     positive_engagement_weight: float = 0.2      # ... and with engagement
 
