@@ -41,7 +41,7 @@ Drafted 2026-11-01 from `docs/RESEARCH_BRIEF.md` and the source check in
 | Dates | Step | Done when |
 |---|---|---|
 | Nov 2 | 0. Repo fix, CLAUDE.md edits | v3 reproduces on `main`; `sim-v4` branch exists |
-| Nov 2–3 | 1. `calibration/compute_targets.py` → `calibration/targets.yaml` (value, source, tier, tolerance for each target), from the raw files | Script reruns to identical numbers; tests check them |
+| ✅ Nov 1 | 1. `calibration/compute_targets.py` → `calibration/targets.yaml` (value, source, tier, tolerance for each target), from the raw files | Script reruns to identical numbers; tests check them |
 | Nov 3–4 | 3. Rep profiles R1 (typical rep) and R2 (sequence-follower) as *populations* (parameters drawn per episode), R3 = existing tuned rule | Tests: R1 makes ~1–3 attempts and stops on silence; R2 follows a 6–10-touch cadence; neither reads hidden traits |
 | Nov 4–6 | 4. Industry configs I1 (bank), I2 (Olist) and I3 (SaaS, benchmark targets only) by simulated moments: replay how each dataset was generated, then adjust a few parameters until simulated targets fall inside tolerance | Calibration tests pass; unsourced parameters are listed as `assumption` |
 | Nov 6–7 | 5. Gate per industry (R0 < R1 ≤ R2 ≤ R3), E4 privileged-PPO headroom, ±50% sensitivity scaffold | Expected results written in FINDINGS before each run |

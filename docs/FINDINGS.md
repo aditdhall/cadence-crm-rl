@@ -386,6 +386,38 @@ room for learning. RL has an edge only when the best action depends on
 information a fixed rule cannot use well; in single-opportunity follow-up,
 a tuned cadence is close to optimal in every variant tried (v1–v4).
 
+## v5 step 1: calibration targets (2026-11-01)
+
+`calibration/compute_targets.py` turns the raw datasets plus the checked
+publication numbers into `calibration/targets.yaml`. Each target has a value,
+source, tier (A data / B paper / C vendor), tolerance, and a use: calibrate,
+check, replay, rep_behavior or info. Rerunning gives a byte-identical file. The
+script refuses to run if a raw file's SHA-256 differs from `data/SOURCES.md`.
+Tests (`tests/test_calibration_targets.py`) check that every target is sourced
+and tiered, that fitted targets have a tolerance, that nothing from the
+do-not-use list appears, and that the file matches the raw data.
+
+Tolerance rule, set before any calibration:
+- Dataset shares: the larger of 3 standard errors and 10% of the value.
+- Olist cycle quantiles: 25%.
+- Tier B: 15%; tier C: 25%.
+
+What the data says, in plain terms:
+- **I1 bank (calls):** 11.7% of clients subscribed. 39% got exactly one call
+  and 28% got two, so most reps tried once or twice. Conversion falls from 14.6%
+  after one call to 3.9% after 11 or more. That curve is correlational, not
+  proof of fatigue, so it is a check, not a fitted target. Clients contacted in
+  an earlier campaign convert at 23% vs 9%: a visible "warm customer" signal.
+- **I2 Olist (inbound leads):** 10.5% of leads became sellers. Wins come fast or
+  very late: median 15 days, but 10% take over 163 days. 65% of all wins happen
+  within 30 days (6.8% of leads), 82% within 90. Consequence: a single day limit
+  cannot fit both industries, so each industry gets its own.
+- **I3 SaaS (benchmarks only):** new business 18% in 91 days, expansion 45% in
+  52 days. 67% of buyers prefer a rep-free experience; mapping that to
+  "prefers e-mail" is an assumption.
+- **E-mail (Hillstrom, randomized):** one marketing e-mail raised the 2-week
+  visit rate from 10.6% to 15.1–18.3% (B2C retail, not B2B).
+
 ## Future work
 
 - Many open opportunities with limited daily time (deciding *which* lead to
