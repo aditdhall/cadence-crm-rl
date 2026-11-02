@@ -941,6 +941,42 @@ significant transfer pair, which became non-significant.
 5. PPO is the recommended algorithm; DQN is consistently weaker and transfers
    poorly.
 
+## v5 demo (2026-11-02)
+
+`app/demo.py` (Streamlit), with its logic in `app/demo_core.py`. Tests:
+`tests/test_demo_core.py` (logic) and `tests/test_demo_app.py` (every tab loads;
+step through a deal; play a coach game to the end; results table). 99 tests pass.
+
+- **Watch.** Industry, rep to compare and customer (first 400 v5 test customers
+  per industry). Step day by day; the AI's probability for each allowed action
+  is shown each day. A filter finds customers where the AI and the rep end
+  differently. The AI is the PPO generalist (seed 0) by default; the
+  per-industry specialist is offered for the three v5 industries (v3's truck
+  agent reads days on another scale, so it is not offered there).
+- **Coach.** You choose each day's action. The AI's suggestion is computed on
+  *your* current situation. At the end the page shows the AI's result on the
+  same customer and the hidden traits.
+- **Results.** Win rates with 95% CIs from `results/test_v5/summary.csv`, plus
+  a table view.
+- **Colors.** Chart colors are the dataviz reference palette's first four
+  slots in fixed order (AI blue, top performer orange, sequence aqua, typical
+  yellow), validated on the light surface. Value labels are always shown,
+  because two of the colors sit below 3:1 contrast.
+- **Look ("Cadence").** A custom light theme in `.streamlit/config.toml`: warm
+  paper background, navy ink, Fraunces / IBM Plex fonts, the Streamlit
+  toolbar hidden. A small stylesheet adds cards, status pills and confidence
+  bars; buttons use icons instead of emoji. Demo text uses the emoji-free
+  wording in `crm_rl/story.py` (`plain=True`). The theme is fixed to light, so
+  the dark chart colors are no longer needed.
+- **Showcase customers.** The Watch tab opens on a hand-picked customer per
+  industry where the AI wins after a real back-and-forth and the typical rep
+  doesn't (bank #12, Olist #46, SaaS #41, trucks #6). The page labels it as
+  hand-picked.
+- **Note.** Within one customer, the two sides' random reactions
+  differ once their actions differ. A single customer is a story; the
+  evidence is the Results tab. Clicks take about a second, because Streamlit
+  re-runs all tabs on each click.
+
 ## Future work
 
 - Many open opportunities with limited daily time (deciding *which* lead to

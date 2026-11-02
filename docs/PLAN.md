@@ -49,7 +49,7 @@ Drafted 2026-11-01 from `docs/RESEARCH_BRIEF.md` and the source check in
 | ✅ Nov 2 | E3 generalist (validation) | `results/v5/e3_validation.csv` |
 | ✅ Nov 2 | One-time test on fresh seed ranges | `results/test_v5/REPORT.md` |
 | Nov 3–4 | Figures for the paper | — |
-| Nov 12–14 | 7. Demo: industry picker and rep-profile picker (plus "you vs. the AI" if time) | Runs on the v5 models |
+| ✅ Nov 2 | 7. Demo: Watch (industry + rep picker, day-by-day with AI reasoning), Coach (you vs. the AI), Results | Runs on the v5 models; smoke tests |
 | Nov 15–16 | Buffer, FINDINGS | — |
 
 **Must-haves by Nov 17:** steps 0–6 for I1, I2 and I3, with R1 and R3 (R2 is

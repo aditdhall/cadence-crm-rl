@@ -37,7 +37,7 @@ python3.12 -m venv .venv
 | `scripts/run_experiments.py` | Hyperparameter search and 5-seed final training |
 | `scripts/final_test.py` | One-time evaluation on test customers |
 | `scripts/plot_curves.py` | Learning curves figure |
-| `app/demo.py` | Streamlit side-by-side demo |
+| `app/demo.py`, `app/demo_core.py` | Streamlit demo (Watch, Coach, Results); logic kept testable |
 
 ## Reproduce
 
@@ -57,7 +57,12 @@ python3.12 -m venv .venv
 .venv/bin/streamlit run app/demo.py
 ```
 
-Pick a market, an agent and a test customer, then compare the agent and the
-salesperson on the same opportunity, day by day. "Only show customers where
-the outcomes differ" finds good examples; "Reveal hidden customer traits"
-shows what neither side could see.
+Three tabs (v5):
+- **Watch a deal:** pick an industry (bank, marketplace onboarding, B2B SaaS,
+  or trucks, which the AI never saw), a rep to compare with (typical rep,
+  sequence-follower, top performer) and a customer. Step through the deal day
+  by day; the AI's confidence in each option is shown every day.
+- **Coach: you are the rep:** play a customer yourself, with the AI's
+  suggestion on or off. At the end, see the AI's result on the same customer
+  and the customer's hidden traits.
+- **Results:** win rates from the one-time v5 test, with 95% CIs.

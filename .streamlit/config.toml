@@ -1,0 +1,32 @@
+# "Cadence" demo theme: warm paper, deep-navy ink, the AI's blue as accent.
+[theme]
+base = "light"
+primaryColor = "#17324d"
+backgroundColor = "#f6f3ec"
+secondaryBackgroundColor = "#ece7dc"
+textColor = "#1f1d1a"
+borderColor = "#d9d2c3"
+dataframeBorderColor = "#e2dccf"
+dataframeHeaderBackgroundColor = "#ece7dc"
+showWidgetBorder = true
+linkColor = "#2a78d6"
+blueColor = "#2a78d6"
+greenColor = "#2f7d4f"
+redColor = "#b4442f"
+grayColor = "#8b857a"
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+baseFontSize = 15
+baseRadius = "6px"
+buttonRadius = "6px"
+chartCategoricalColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
