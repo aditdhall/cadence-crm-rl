@@ -382,7 +382,7 @@ def results_tab() -> None:
         y="high:Q", text=alt.Text("Win rate:Q", format=".0%"))
     st.altair_chart(styled(bars_ + whiskers + labels, 360), width="stretch", theme=None)
     html('<div class="cad-card" style="margin-top:6px">'
-         "The AI wins <b>4–9× more deals than a typical rep</b> and ties the best fixed rule tuned for each "
+         "The AI wins <b>4–8× more deals than a typical rep</b> and ties the best fixed rule tuned for each "
          "industry, without anyone writing or tuning rules for it. It is <b>one agent</b> for all three "
          "industries and is never told which one it is in.</div>")
 

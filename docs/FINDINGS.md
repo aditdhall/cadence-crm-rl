@@ -868,7 +868,7 @@ validation reproduced all earlier validation numbers.
 | SaaS | 0.085 (9%) | 0.168 (18%) | 0.393 (44%) | 0.399 (+0.005 [−0.012, +0.021]) | 0.363 (−0.030 [−0.046, −0.014]) |
 
 - **PPO ties the top performer in every industry,** with CIs within ±0.024. It
-  wins 42–49% of opportunities, against 6–11% for a typical rep (4–9×).
+  wins 42–49% of opportunities, against 6–11% for a typical rep (4–8×).
 - **DQN is 7–8% below the top performer,** CIs excluding zero.
 - **Behavior:**
   - Neither PPO nor R3 contacts before a requested date (0.0%).
@@ -926,7 +926,7 @@ significant transfer pair, which became non-significant.
 **Final conclusions of v5 (test):**
 1. PPO, trained without hand-written rules, matches a top-performer rule tuned
    on each industry, and beats evidence-based typical and sequence reps by
-   4–9× in win rate. The size of that gap is a simulator extrapolation (step 5
+   4–8× in win rate (9× on the truck holdout). The size of that gap is a simulator extrapolation (step 5
    caution).
 2. A single PPO trained on a mix of industries, without being told which,
    matches specialists and transfers to an unseen market as well as an agent
