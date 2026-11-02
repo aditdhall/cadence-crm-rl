@@ -107,7 +107,43 @@ class ShapingWrapper(gym.Wrapper):
         return self.env.unwrapped.action_masks()
 
 
-def _wrap(env, k: int, shaping: float, gamma: float):
+class PrivilegedWrapper(gym.Wrapper):
+    """E4 headroom check only: appends the customer's hidden traits to the
+    observation, so a 'privileged' agent gives a real upper bound on what any
+    policy could reach. Appended at the end, so the action-mask positions are
+    unchanged. Never used for a reported agent."""
+    N_EXTRA = 6
+
+    def __init__(self, env):
+        super().__init__(env)
+        n = env.observation_space.shape[0] + self.N_EXTRA
+        self.observation_space = gym.spaces.Box(0.0, 1.0, shape=(n,), dtype=np.float32)
+
+    def _extra(self) -> np.ndarray:
+        e = self.env.unwrapped
+        c, cfg = e.customer, e.cfg
+        p = c.profile
+        lo, hi = cfg.patience_range
+        days_to = lambda d: 1.0 if d is None else min(max(d - c.day, 0), cfg.max_days) / cfg.max_days
+        return np.array([p.interest, (p.patience - lo) / (hi - lo), float(p.prefers_call),
+                         float(c.ready), days_to(p.ready_day or None), days_to(p.freeze_day)],
+                        dtype=np.float32)
+
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        return np.concatenate([obs, self._extra()]), info
+
+    def step(self, action):
+        obs, r, term, trunc, info = self.env.step(action)
+        return np.concatenate([obs, self._extra()]), r, term, trunc, info
+
+    def action_masks(self):
+        return self.env.unwrapped.action_masks()
+
+
+def _wrap(env, k: int, shaping: float, gamma: float, privileged: bool = False):
+    if privileged:
+        env = PrivilegedWrapper(env)
     if shaping:
         env = ShapingWrapper(env, shaping, gamma)
     if k > 1:
@@ -149,10 +185,12 @@ def make_model(algo: str, hparams: dict, seed: int, cfg: SimConfig = DEFAULT_CON
     n_envs = hp.pop("n_envs", 1)
     k = hp.pop("history", 1)
     shaping = hp.pop("shaping", 0.0)
+    privileged = hp.pop("privileged", False)
     env = make_vec_env(SalesEnv, n_envs=n_envs, seed=seed,
                        env_kwargs={"cfg": cfg, "seed_range": TRAIN},
                        wrapper_class=_wrap,
-                       wrapper_kwargs={"k": k, "shaping": shaping, "gamma": hp.get("gamma", 0.99)})
+                       wrapper_kwargs={"k": k, "shaping": shaping, "gamma": hp.get("gamma", 0.99),
+                                       "privileged": privileged})
     if algo == "ppo":
         return MaskablePPO("MlpPolicy", env, seed=seed, verbose=0, **hp)
     if algo == "dqn":

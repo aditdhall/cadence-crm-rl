@@ -531,6 +531,105 @@ R3 is always reported.
    dials. Step 5's ±50% sensitivity check is meant to show whether conclusions
    survive.
 
+## v5 step 5: expected results, written 2026-11-01 before running
+
+**Gate (validation, 1,000 customers per industry; R3 tuned on validation):**
+- **Expected:**
+  - R0 random is worst in every industry: negative return, because its daily
+    action costs outweigh its wins.
+  - R1 < R2 < R3 on return in every industry.
+  - R3 beats R1 with a 95% CI excluding zero everywhere.
+  - The R1 → R3 gap is smallest in the bank: warm customers, offers on the
+    first good call, so a rep who stops after 1–3 calls loses less there.
+  - The gap is largest in Olist and SaaS, where wins need weeks of follow-up.
+- **Gate rule:** R3 > R0 and R3 > R1 with CIs excluding zero in each industry.
+  Otherwise the industry is not used for RL until fixed.
+
+**E4 headroom (privileged PPO sees the hidden traits; normal PPO doesn't).**
+Same PPO setting as v3's choice, 1M steps, 2 seeds, scored on validation:
+- **Expected:**
+  - Privileged PPO > R3 in every industry.
+  - Headroom (privileged − R3) largest in SaaS, where the hidden no-decision
+    date and buying windows matter most, and smallest in the bank.
+  - Normal PPO lands between R3 and privileged PPO; close to R3 in at least
+    one industry, as in v3.
+- **How it's used:** for interpretation only. E1 runs regardless. If headroom
+  is ~0 somewhere, a tie there is expected, and we report it as such rather
+  than tuning the simulator again.
+
+**Sensitivity (±50% on unsourced "assumption" parameters, baselines only for
+now):** expected: the ordering R1 < R3 never flips. Some parameters (annoyance,
+pushback) move R3's return by more than 10%.
+
+## v5 step 5: results (2026-11-01)
+
+**Gate: pass in all three industries** (`scripts/v5_gate.py`; validation, 1,000
+customers; R3 re-tuned per industry over 84 rules).
+- R3 tuned to: bank, contact daily, calls first, 3-day pause after pushback;
+  Olist, every 3 days, calls first, 5-day pause; SaaS, every 2 days, e-mail
+  first, 7-day pause.
+
+| Industry | R0 random | R1 typical rep | R2 sequence | R3 top performer | R3 − R1 [95% CI] |
+|---|---|---|---|---|---|
+| I1 bank | 0.015 (30% won) | 0.129 (14%) | 0.273 (29%) | 0.470 (51%) | +0.341 [+0.310, +0.373] |
+| I2 Olist | −0.589 (26%) | 0.051 (6%) | 0.098 (12%) | 0.373 (44%) | +0.322 [+0.290, +0.354] |
+| I3 SaaS | −0.227 (28%) | 0.095 (10%) | 0.158 (17%) | 0.413 (46%) | +0.317 [+0.287, +0.348] |
+
+R3 > R0, R3 > R1 and R3 > R2 with CIs excluding zero everywhere; R2 > R1
+everywhere. Against the expectations written beforehand:
+- Ordering R1 < R2 < R3: as expected.
+- R0 negative everywhere: wrong for the bank (+0.015). Random wins 30% there,
+  because bank customers are warm.
+- Smallest R1 → R3 gap in the bank: wrong. The gaps are about equal
+  (+0.32 to +0.34).
+
+Caution for the paper: R3 wins 44–51% of opportunities, against 10–18% for the
+reps in the real data. The simulator says a persistent rep wins 3–5× more
+often than the reps who generated the data. Calibration only pins behavior
+near how those reps worked, so this size of effect is an extrapolation, not
+something the data shows.
+
+**E4 headroom** (`scripts/v5_e4_report.py`, `results/v5/e4_headroom.csv`; PPO
+v3 setting, 1M steps, seeds 100–101, validation, paired CIs vs R3):
+
+| Industry | R3 | PPO normal | vs R3 | PPO privileged | vs R3 |
+|---|---|---|---|---|---|
+| I1 bank | 0.470 | 0.484 | +0.014 [−0.009, +0.037] (+3%) | 0.525 | +0.055 [+0.032, +0.079] (+12%) |
+| I2 Olist | 0.373 | 0.371 | −0.002 [−0.027, +0.022] (−1%) | 0.428 | +0.055 [+0.030, +0.078] (+15%) |
+| I3 SaaS | 0.413 | 0.424 | +0.011 [−0.008, +0.031] (+3%) | 0.458 | +0.045 [+0.027, +0.063] (+11%) |
+
+- **There is real headroom** (+11% to +15%, CIs exclude zero), but only for
+  an agent that sees the hidden traits. Expected largest in SaaS and smallest
+  in the bank: wrong. Olist is largest, and SaaS and the bank are about equal.
+- **Normal PPO ties R3 in all three industries.** Differences are within ±3%
+  and every CI includes zero. Expected "close to R3 in at least one": it is
+  close in all. Same pattern as v3: a tuned cadence rule is hard to beat on
+  the industry it was tuned for.
+- **Against realistic reps the gap is large:** normal PPO 0.37–0.48 vs R1
+  0.05–0.13 and R2 0.10–0.27. That is the comparison the guidance-tool
+  framing is about. It inherits the extrapolation caution above.
+- The two bank privileged seeds give identical validation scores (0.525)
+  although their learning curves differ. Both most likely converged to the
+  same deterministic policy; to be re-checked with 5 seeds in E1.
+
+**Sensitivity (±50% on 10 unsourced settings, baselines;
+`scripts/v5_sensitivity.py`, `results/v5/sensitivity_baselines.csv`):**
+- R3 > R1 in all 61 cases. R3 > R2 > R1 in 60 of 61; the exception is Olist
+  with engagement growth halved, where R1 and R2 both score ~0.
+- Magnitudes are fragile. Halving engagement growth or the weight of interest
+  in replies cuts R3's return by 47–85%; annoyance per contact ±50% moves it by
+  −26% to +20%.
+- Little effect: pushback chance, walk-away rate, neglect loss rate (once a
+  rep stops, the customer is lost either way), follow-up requests, channel
+  preference, action costs (±4–9%).
+- These perturbations are not re-calibrated, so the sizes overstate how much
+  a re-calibrated simulator would move. Conclusion: orderings are robust;
+  absolute returns are not.
+
+**What this means for E1/E2:** expect PPO ≈ R3 within each industry, and
+PPO ≫ R1/R2. The headline test is E2 (transfer): whether R3 tuned on one
+industry loses more than PPO when both are moved unchanged.
+
 ## Future work
 
 - Many open opportunities with limited daily time (deciding *which* lead to

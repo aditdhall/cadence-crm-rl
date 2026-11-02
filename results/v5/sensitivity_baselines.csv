@@ -1,0 +1,184 @@
+industry,setting,factor,policy,return
+I1_bank,(calibrated),1.0,R1 typical rep,0.128607
+I1_bank,(calibrated),1.0,R2 sequence-follower,0.27253
+I1_bank,(calibrated),1.0,R3 top performer,0.469631
+I2_olist,(calibrated),1.0,R1 typical rep,0.050977
+I2_olist,(calibrated),1.0,R2 sequence-follower,0.09752799999999999
+I2_olist,(calibrated),1.0,R3 top performer,0.373149
+I3_saas,(calibrated),1.0,R1 typical rep,0.095364
+I3_saas,(calibrated),1.0,R2 sequence-follower,0.157583
+I3_saas,(calibrated),1.0,R3 top performer,0.412633
+I1_bank,annoyance_per_contact,0.5,R1 typical rep,0.144422
+I1_bank,annoyance_per_contact,0.5,R2 sequence-follower,0.29255000000000003
+I1_bank,annoyance_per_contact,0.5,R3 top performer,0.5623689999999999
+I1_bank,annoyance_per_contact,1.5,R1 typical rep,0.105987
+I1_bank,annoyance_per_contact,1.5,R2 sequence-follower,0.232534
+I1_bank,annoyance_per_contact,1.5,R3 top performer,0.34586
+I1_bank,walk_away_per_excess,0.5,R1 typical rep,0.128607
+I1_bank,walk_away_per_excess,0.5,R2 sequence-follower,0.273478
+I1_bank,walk_away_per_excess,0.5,R3 top performer,0.468949
+I1_bank,walk_away_per_excess,1.5,R1 typical rep,0.128607
+I1_bank,walk_away_per_excess,1.5,R2 sequence-follower,0.271611
+I1_bank,walk_away_per_excess,1.5,R3 top performer,0.469389
+I1_bank,p_pushback_annoyed,0.5,R1 typical rep,0.131582
+I1_bank,p_pushback_annoyed,0.5,R2 sequence-follower,0.273595
+I1_bank,p_pushback_annoyed,0.5,R3 top performer,0.470582
+I1_bank,p_pushback_annoyed,1.5,R1 typical rep,0.126693
+I1_bank,p_pushback_annoyed,1.5,R2 sequence-follower,0.265475
+I1_bank,p_pushback_annoyed,1.5,R3 top performer,0.467104
+I1_bank,engagement_gain_positive,0.5,R1 typical rep,0.09932900000000001
+I1_bank,engagement_gain_positive,0.5,R2 sequence-follower,0.19893
+I1_bank,engagement_gain_positive,0.5,R3 top performer,0.247257
+I1_bank,engagement_gain_positive,1.5,R1 typical rep,0.148875
+I1_bank,engagement_gain_positive,1.5,R2 sequence-follower,0.33501300000000006
+I1_bank,engagement_gain_positive,1.5,R3 top performer,0.598618
+I1_bank,p_lost_per_neglect_day,0.5,R1 typical rep,0.128607
+I1_bank,p_lost_per_neglect_day,0.5,R2 sequence-follower,0.27253
+I1_bank,p_lost_per_neglect_day,0.5,R3 top performer,0.469631
+I1_bank,p_lost_per_neglect_day,1.5,R1 typical rep,0.128607
+I1_bank,p_lost_per_neglect_day,1.5,R2 sequence-follower,0.27253
+I1_bank,p_lost_per_neglect_day,1.5,R3 top performer,0.469631
+I1_bank,p_followup_request,0.5,R1 typical rep,0.126601
+I1_bank,p_followup_request,0.5,R2 sequence-follower,0.269568
+I1_bank,p_followup_request,0.5,R3 top performer,0.4744209999999999
+I1_bank,p_followup_request,1.5,R1 typical rep,0.123627
+I1_bank,p_followup_request,1.5,R2 sequence-follower,0.279594
+I1_bank,p_followup_request,1.5,R3 top performer,0.4578249999999999
+I1_bank,positive_interest_weight,0.5,R1 typical rep,0.053624000000000005
+I1_bank,positive_interest_weight,0.5,R2 sequence-follower,0.151077
+I1_bank,positive_interest_weight,0.5,R3 top performer,0.240254
+I1_bank,positive_interest_weight,1.5,R1 typical rep,0.16714500000000002
+I1_bank,positive_interest_weight,1.5,R2 sequence-follower,0.343982
+I1_bank,positive_interest_weight,1.5,R3 top performer,0.547752
+I1_bank,patience_range,0.5,R1 typical rep,0.088173
+I1_bank,patience_range,0.5,R2 sequence-follower,0.193504
+I1_bank,patience_range,0.5,R3 top performer,0.26304099999999997
+I1_bank,patience_range,1.5,R1 typical rep,0.14250100000000002
+I1_bank,patience_range,1.5,R2 sequence-follower,0.29257000000000005
+I1_bank,patience_range,1.5,R3 top performer,0.5339949999999999
+I1_bank,p_prefers_call,0.5,R1 typical rep,0.123685
+I1_bank,p_prefers_call,0.5,R2 sequence-follower,0.27352499999999996
+I1_bank,p_prefers_call,0.5,R3 top performer,0.458253
+I1_bank,p_prefers_call,1.5,R1 typical rep,0.11950600000000001
+I1_bank,p_prefers_call,1.5,R2 sequence-follower,0.26541999999999993
+I1_bank,p_prefers_call,1.5,R3 top performer,0.481052
+I1_bank,action_costs,0.5,R1 typical rep,0.13180350000000002
+I1_bank,action_costs,0.5,R2 sequence-follower,0.281765
+I1_bank,action_costs,0.5,R3 top performer,0.48981550000000007
+I1_bank,action_costs,1.5,R1 typical rep,0.1254105
+I1_bank,action_costs,1.5,R2 sequence-follower,0.263295
+I1_bank,action_costs,1.5,R3 top performer,0.44944649999999997
+I2_olist,annoyance_per_contact,0.5,R1 typical rep,0.063812
+I2_olist,annoyance_per_contact,0.5,R2 sequence-follower,0.114527
+I2_olist,annoyance_per_contact,0.5,R3 top performer,0.42466299999999996
+I2_olist,annoyance_per_contact,1.5,R1 typical rep,0.041231000000000004
+I2_olist,annoyance_per_contact,1.5,R2 sequence-follower,0.07661399999999999
+I2_olist,annoyance_per_contact,1.5,R3 top performer,0.29556099999999996
+I2_olist,walk_away_per_excess,0.5,R1 typical rep,0.050974000000000005
+I2_olist,walk_away_per_excess,0.5,R2 sequence-follower,0.09750199999999999
+I2_olist,walk_away_per_excess,0.5,R3 top performer,0.37275
+I2_olist,walk_away_per_excess,1.5,R1 typical rep,0.050977
+I2_olist,walk_away_per_excess,1.5,R2 sequence-follower,0.09558799999999999
+I2_olist,walk_away_per_excess,1.5,R3 top performer,0.37363599999999997
+I2_olist,p_pushback_annoyed,0.5,R1 typical rep,0.051900999999999996
+I2_olist,p_pushback_annoyed,0.5,R2 sequence-follower,0.096499
+I2_olist,p_pushback_annoyed,0.5,R3 top performer,0.373509
+I2_olist,p_pushback_annoyed,1.5,R1 typical rep,0.050998
+I2_olist,p_pushback_annoyed,1.5,R2 sequence-follower,0.09348599999999999
+I2_olist,p_pushback_annoyed,1.5,R3 top performer,0.36435799999999996
+I2_olist,engagement_gain_positive,0.5,R1 typical rep,0.011848
+I2_olist,engagement_gain_positive,0.5,R2 sequence-follower,-0.0008430000000000075
+I2_olist,engagement_gain_positive,0.5,R3 top performer,0.054494999999999946
+I2_olist,engagement_gain_positive,1.5,R1 typical rep,0.102118
+I2_olist,engagement_gain_positive,1.5,R2 sequence-follower,0.222363
+I2_olist,engagement_gain_positive,1.5,R3 top performer,0.584419
+I2_olist,p_lost_per_neglect_day,0.5,R1 typical rep,0.050977
+I2_olist,p_lost_per_neglect_day,0.5,R2 sequence-follower,0.09752799999999999
+I2_olist,p_lost_per_neglect_day,0.5,R3 top performer,0.373149
+I2_olist,p_lost_per_neglect_day,1.5,R1 typical rep,0.050977
+I2_olist,p_lost_per_neglect_day,1.5,R2 sequence-follower,0.09752799999999999
+I2_olist,p_lost_per_neglect_day,1.5,R3 top performer,0.373149
+I2_olist,p_followup_request,0.5,R1 typical rep,0.053922000000000005
+I2_olist,p_followup_request,0.5,R2 sequence-follower,0.099516
+I2_olist,p_followup_request,0.5,R3 top performer,0.35455
+I2_olist,p_followup_request,1.5,R1 typical rep,0.052972
+I2_olist,p_followup_request,1.5,R2 sequence-follower,0.097501
+I2_olist,p_followup_request,1.5,R3 top performer,0.353431
+I2_olist,positive_interest_weight,0.5,R1 typical rep,0.009963999999999999
+I2_olist,positive_interest_weight,0.5,R2 sequence-follower,0.018278999999999997
+I2_olist,positive_interest_weight,0.5,R3 top performer,0.06020799999999994
+I2_olist,positive_interest_weight,1.5,R1 typical rep,0.088545
+I2_olist,positive_interest_weight,1.5,R2 sequence-follower,0.148715
+I2_olist,positive_interest_weight,1.5,R3 top performer,0.482795
+I2_olist,patience_range,0.5,R1 typical rep,0.024464
+I2_olist,patience_range,0.5,R2 sequence-follower,0.056631
+I2_olist,patience_range,0.5,R3 top performer,0.24059699999999998
+I2_olist,patience_range,1.5,R1 typical rep,0.059857
+I2_olist,patience_range,1.5,R2 sequence-follower,0.11055899999999999
+I2_olist,patience_range,1.5,R3 top performer,0.41329
+I2_olist,p_prefers_call,0.5,R1 typical rep,0.052922
+I2_olist,p_prefers_call,0.5,R2 sequence-follower,0.098483
+I2_olist,p_prefers_call,0.5,R3 top performer,0.389073
+I2_olist,p_prefers_call,1.5,R1 typical rep,0.044011
+I2_olist,p_prefers_call,1.5,R2 sequence-follower,0.09351599999999999
+I2_olist,p_prefers_call,1.5,R3 top performer,0.362996
+I2_olist,action_costs,0.5,R1 typical rep,0.05398850000000001
+I2_olist,action_costs,0.5,R2 sequence-follower,0.10676400000000001
+I2_olist,action_costs,0.5,R3 top performer,0.4055745
+I2_olist,action_costs,1.5,R1 typical rep,0.0479655
+I2_olist,action_costs,1.5,R2 sequence-follower,0.088292
+I2_olist,action_costs,1.5,R3 top performer,0.34072349999999996
+I3_saas,annoyance_per_contact,0.5,R1 typical rep,0.109214
+I3_saas,annoyance_per_contact,0.5,R2 sequence-follower,0.173567
+I3_saas,annoyance_per_contact,0.5,R3 top performer,0.45653599999999994
+I3_saas,annoyance_per_contact,1.5,R1 typical rep,0.08165900000000001
+I3_saas,annoyance_per_contact,1.5,R2 sequence-follower,0.133578
+I3_saas,annoyance_per_contact,1.5,R3 top performer,0.333665
+I3_saas,walk_away_per_excess,0.5,R1 typical rep,0.09536199999999999
+I3_saas,walk_away_per_excess,0.5,R2 sequence-follower,0.157512
+I3_saas,walk_away_per_excess,0.5,R3 top performer,0.41424
+I3_saas,walk_away_per_excess,1.5,R1 typical rep,0.095364
+I3_saas,walk_away_per_excess,1.5,R2 sequence-follower,0.15761699999999998
+I3_saas,walk_away_per_excess,1.5,R3 top performer,0.412932
+I3_saas,p_pushback_annoyed,0.5,R1 typical rep,0.097347
+I3_saas,p_pushback_annoyed,0.5,R2 sequence-follower,0.160611
+I3_saas,p_pushback_annoyed,0.5,R3 top performer,0.406875
+I3_saas,p_pushback_annoyed,1.5,R1 typical rep,0.09342099999999999
+I3_saas,p_pushback_annoyed,1.5,R2 sequence-follower,0.151509
+I3_saas,p_pushback_annoyed,1.5,R3 top performer,0.40772
+I3_saas,engagement_gain_positive,0.5,R1 typical rep,0.059181000000000004
+I3_saas,engagement_gain_positive,0.5,R2 sequence-follower,0.07231299999999999
+I3_saas,engagement_gain_positive,0.5,R3 top performer,0.159911
+I3_saas,engagement_gain_positive,1.5,R1 typical rep,0.130595
+I3_saas,engagement_gain_positive,1.5,R2 sequence-follower,0.247088
+I3_saas,engagement_gain_positive,1.5,R3 top performer,0.5371549999999999
+I3_saas,p_lost_per_neglect_day,0.5,R1 typical rep,0.095364
+I3_saas,p_lost_per_neglect_day,0.5,R2 sequence-follower,0.157583
+I3_saas,p_lost_per_neglect_day,0.5,R3 top performer,0.412633
+I3_saas,p_lost_per_neglect_day,1.5,R1 typical rep,0.095364
+I3_saas,p_lost_per_neglect_day,1.5,R2 sequence-follower,0.157583
+I3_saas,p_lost_per_neglect_day,1.5,R3 top performer,0.412633
+I3_saas,p_followup_request,0.5,R1 typical rep,0.09534299999999998
+I3_saas,p_followup_request,0.5,R2 sequence-follower,0.154494
+I3_saas,p_followup_request,0.5,R3 top performer,0.423449
+I3_saas,p_followup_request,1.5,R1 typical rep,0.096344
+I3_saas,p_followup_request,1.5,R2 sequence-follower,0.15461599999999998
+I3_saas,p_followup_request,1.5,R3 top performer,0.398109
+I3_saas,positive_interest_weight,0.5,R1 typical rep,0.037274999999999996
+I3_saas,positive_interest_weight,0.5,R2 sequence-follower,0.058203
+I3_saas,positive_interest_weight,0.5,R3 top performer,0.138721
+I3_saas,positive_interest_weight,1.5,R1 typical rep,0.12199400000000002
+I3_saas,positive_interest_weight,1.5,R2 sequence-follower,0.196722
+I3_saas,positive_interest_weight,1.5,R3 top performer,0.480336
+I3_saas,patience_range,0.5,R1 typical rep,0.067896
+I3_saas,patience_range,0.5,R2 sequence-follower,0.111661
+I3_saas,patience_range,0.5,R3 top performer,0.25823699999999994
+I3_saas,patience_range,1.5,R1 typical rep,0.10523300000000001
+I3_saas,patience_range,1.5,R2 sequence-follower,0.169633
+I3_saas,patience_range,1.5,R3 top performer,0.44838100000000003
+I3_saas,action_costs,0.5,R1 typical rep,0.09818200000000002
+I3_saas,action_costs,0.5,R2 sequence-follower,0.1652915
+I3_saas,action_costs,0.5,R3 top performer,0.4343165
+I3_saas,action_costs,1.5,R1 typical rep,0.092546
+I3_saas,action_costs,1.5,R2 sequence-follower,0.1498745
+I3_saas,action_costs,1.5,R3 top performer,0.39094949999999995

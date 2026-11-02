@@ -81,3 +81,19 @@ def test_shaping_telescopes_exactly():
             if term:
                 break
         assert np.isclose(shaped, raw - phi0)
+
+
+def test_privileged_view_appends_hidden_traits_and_keeps_masks():
+    from crm_rl.agents import PrivilegedWrapper
+    from crm_rl.env import OBS_SIZE
+    from crm_rl.industries import make_config
+    env = PrivilegedWrapper(SalesEnv(cfg=make_config("I3_saas")))
+    obs, _ = env.reset(options={"customer_seed": 3})
+    assert obs.shape == (OBS_SIZE + PrivilegedWrapper.N_EXTRA,) and env.observation_space.contains(obs)
+    p = env.unwrapped.customer.profile
+    assert obs[OBS_SIZE] == np.float32(p.interest) and obs[OBS_SIZE + 2] == float(p.prefers_call)
+    assert (mask_from_obs(obs) == env.action_masks()).all()
+    model = make_model("ppo", {**TINY_PPO, "privileged": True}, seed=0, cfg=make_config("I3_saas"))
+    model.learn(300)
+    df = evaluate(AgentPolicy(model, "ppo"), SEEDS, make_config("I3_saas"), wrap=PrivilegedWrapper)
+    assert df["invalid_actions"].sum() == 0

@@ -57,8 +57,9 @@ def run_episode(env: SalesEnv, policy, customer_seed: int, record: bool = False)
     return result
 
 
-def evaluate(policy, seeds, cfg: SimConfig = DEFAULT_CONFIG) -> pd.DataFrame:
-    env = SalesEnv(cfg=cfg)
+def evaluate(policy, seeds, cfg: SimConfig = DEFAULT_CONFIG, wrap=None) -> pd.DataFrame:
+    """`wrap` (optional) wraps the environment, e.g. the E4 privileged view."""
+    env = SalesEnv(cfg=cfg) if wrap is None else wrap(SalesEnv(cfg=cfg))
     return pd.DataFrame([run_episode(env, policy, int(s)) for s in seeds])
 
 

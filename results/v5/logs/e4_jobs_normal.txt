@@ -1,0 +1,6 @@
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I1_bank
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I1_bank
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I2_olist
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I2_olist
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I3_saas
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I3_saas
