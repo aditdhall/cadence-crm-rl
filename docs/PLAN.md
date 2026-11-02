@@ -46,7 +46,8 @@ Drafted 2026-11-01 from `docs/RESEARCH_BRIEF.md` and the source check in
 | ✅ Nov 1 | 4. Industry configs I1 (bank), I2 (Olist) and I3 (SaaS, benchmark targets only) by simulated moments: replay how each dataset was generated, then adjust a few parameters until simulated targets fall inside tolerance | Calibration tests pass; unsourced parameters are listed as `assumption` |
 | ✅ Nov 1 | 5. Gate per industry (R0 < R1 ≤ R2 ≤ R3), E4 privileged-PPO headroom, ±50% sensitivity scaffold | Expected results written in FINDINGS before each run |
 | ✅ Nov 2 | 6. E1 (3 industries × PPO/DQN × 5 seeds) and E2 (train on I1 → test unchanged on I2 and I3), with R3 moved unchanged and R3 re-tuned | Validation-only results in FINDINGS |
-| Nov 10–11 | E3 generalist (if time); one-time test on fresh seed ranges; figures | `results/test_v5/REPORT.md` |
+| ✅ Nov 2 | E3 generalist (validation) | `results/v5/e3_validation.csv` |
+| Nov 3–4 | One-time test on fresh seed ranges; figures | `results/test_v5/REPORT.md` |
 | Nov 12–14 | 7. Demo: industry picker and rep-profile picker (plus "you vs. the AI" if time) | Runs on the v5 models |
 | Nov 15–16 | Buffer, FINDINGS | — |
 

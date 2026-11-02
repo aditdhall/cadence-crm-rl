@@ -101,3 +101,7 @@ def make_config(industry: str, **dial_overrides) -> SimConfig:
 
 
 INDUSTRIES = tuple(FIXED)
+
+# E3 holdout ("I4"): the v3 truck market, which no v5 agent or rule was trained
+# or tuned on, shown on the common v5 day scale. Customers are identical to v3.
+TRUCK_HOLDOUT = replace(DEFAULT_CONFIG, obs_day_scale=FIXED["I1_bank"]["obs_day_scale"][0])

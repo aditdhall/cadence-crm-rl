@@ -20,7 +20,7 @@ from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.dqn.policies import DQNPolicy, QNetwork
 
 from crm_rl.config import DEFAULT_CONFIG, SimConfig
-from crm_rl.env import OBS_NAMES, OBS_SIZE, SalesEnv
+from crm_rl.env import OBS_NAMES, OBS_SIZE, MixedEnv, SalesEnv
 from crm_rl.policies import Policy
 from crm_rl.splits import TRAIN
 
@@ -179,15 +179,19 @@ class MaskedDQN(DQN):
         return self.policy.predict(observation, state, episode_start, deterministic)
 
 
-def make_model(algo: str, hparams: dict, seed: int, cfg: SimConfig = DEFAULT_CONFIG):
-    """Build an untrained agent on training customers."""
+def make_model(algo: str, hparams: dict, seed: int, cfg: SimConfig | tuple = DEFAULT_CONFIG):
+    """Build an untrained agent on training customers. A tuple of configs
+    trains on a random mix of those industries (E3 generalist)."""
     hp = dict(hparams)
     n_envs = hp.pop("n_envs", 1)
     k = hp.pop("history", 1)
     shaping = hp.pop("shaping", 0.0)
     privileged = hp.pop("privileged", False)
-    env = make_vec_env(SalesEnv, n_envs=n_envs, seed=seed,
-                       env_kwargs={"cfg": cfg, "seed_range": TRAIN},
+    if isinstance(cfg, tuple):
+        env_cls, env_kwargs = MixedEnv, {"cfgs": cfg, "seed_range": TRAIN}
+    else:
+        env_cls, env_kwargs = SalesEnv, {"cfg": cfg, "seed_range": TRAIN}
+    env = make_vec_env(env_cls, n_envs=n_envs, seed=seed, env_kwargs=env_kwargs,
                        wrapper_class=_wrap,
                        wrapper_kwargs={"k": k, "shaping": shaping, "gamma": hp.get("gamma", 0.99),
                                        "privileged": privileged})

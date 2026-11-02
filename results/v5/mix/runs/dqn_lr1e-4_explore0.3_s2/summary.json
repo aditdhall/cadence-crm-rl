@@ -1,0 +1,57 @@
+{
+  "algo": "dqn",
+  "setting": "lr1e-4_explore0.3",
+  "seed": 2,
+  "market": "A",
+  "industry": "mix",
+  "privileged": false,
+  "override": {},
+  "timesteps": 3000000,
+  "minutes": 11.1635533173879,
+  "validation": {
+    "win_rate": 0.4146666666666667,
+    "value_per_deal": 0.4146666666666667,
+    "actions_per_deal": 18.292333333333332,
+    "days_to_close": 50.78200195904276,
+    "return": 0.37453999999999993,
+    "preferred_channel_rate": 0.5959473418475206,
+    "early_contact_rate": 0.0012177020086236044,
+    "walked_away": 0.028333333333333335,
+    "went_cold": 0.08966666666666667
+  },
+  "validation_by_industry": {
+    "I1_bank": {
+      "win_rate": 0.447,
+      "value_per_deal": 0.447,
+      "actions_per_deal": 12.965,
+      "days_to_close": 26.337807606263983,
+      "return": 0.41728999999999994,
+      "preferred_channel_rate": 0.5946336078797656,
+      "early_contact_rate": 0.0,
+      "walked_away": 0.028,
+      "went_cold": 0.0
+    },
+    "I2_olist": {
+      "win_rate": 0.388,
+      "value_per_deal": 0.388,
+      "actions_per_deal": 24.822,
+      "days_to_close": 73.06443298969072,
+      "return": 0.333385,
+      "preferred_channel_rate": 0.5516652077862532,
+      "early_contact_rate": 0.0008753282480930349,
+      "walked_away": 0.024,
+      "went_cold": 0.188
+    },
+    "I3_saas": {
+      "win_rate": 0.409,
+      "value_per_deal": 0.409,
+      "actions_per_deal": 17.09,
+      "days_to_close": 52.9437652811736,
+      "return": 0.37294499999999997,
+      "preferred_channel_rate": 0.6415432098765432,
+      "early_contact_rate": 0.002777777777777778,
+      "walked_away": 0.033,
+      "went_cold": 0.081
+    }
+  }
+}

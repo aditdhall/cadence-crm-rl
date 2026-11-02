@@ -756,6 +756,97 @@ What E2 shows, in plain terms:
    This is a limit of our simulator family, not evidence that playbooks
    transfer in real life.
 
+## v5 E3 (generalist): design and expected results, written 2026-11-02 before training
+
+**Design.**
+- **Training mix.** Each training opportunity comes from I1 bank, I2 Olist or
+  I3 SaaS with equal chance. The agent is **not told which industry**: it has to
+  read it from customer behavior. Everything uses the common 240-day scale.
+- **Agents.** PPO with the setting chosen in all three industries
+  (lr 3e-4, entropy 0.01, rollout 1024). DQN with lr 1e-4, exploration 0.3,
+  the family chosen in 2 of 3 industries. No new tuning.
+- **Budget and seeds.** 3M steps (the three specialists got 1M each), 5 seeds
+  (0–4).
+- **One playbook for all ("R3 on the mix").** The same 84 rules as the gate,
+  picked by mean validation return over the three industries.
+- **Holdout I4: the truck market.** The v3 simulator, which no v5 agent or
+  rule saw, on the common day scale. Truck deals have sizes (0.1–1.0), so
+  returns are on a different scale from v5.
+  - Compared there: the generalist, R3 on the mix, the specialists moved
+    unchanged, R3 tuned on trucks (v3), and v3's truck PPO (5 seeds, trained
+    there; the upper reference).
+- **Customers.** All validation; the truck holdout uses the v3 validation
+  customers.
+
+**Expected.**
+- **In the three training industries:**
+  - The generalist PPO is within 5% of each specialist PPO; a small cost for
+    not being told the industry.
+  - R3 on the mix loses 2–8% against R3 tuned per industry, like the E2
+    transfer losses.
+  - Generalist PPO ≥ R3 on the mix by a few percent, CI possibly including
+    zero.
+- **On the truck holdout:**
+  - The generalist and R3 on the mix are within ±5% of each other.
+  - Both are 5–20% below the truck-tuned R3 and v3's truck PPO. Trucks have
+    deal sizes and a 60-day limit, which neither saw.
+- **Headline rule.** "The learned agent adapts" is supported by E3 only if the
+  generalist beats R3 on the mix on the truck holdout with a CI excluding
+  zero. Otherwise E3 joins E2: RL is at least as good as one fixed playbook,
+  not clearly better.
+
+## v5 E3 results (validation, 2026-11-02)
+
+`scripts/v5_e3_report.py`, `results/v5/e3_validation.csv`. 10 generalist runs
+(3M steps, no errors). One rule for all industries ("R3 on the mix"): contact
+every 2 days, call first, 5-day pause after pushback. CIs: two-level bootstrap
+(customers × 5 training seeds), difference vs R3 on the mix.
+
+| Where | R3 on the mix | R3 tuned there | PPO generalist | vs mix rule | PPO specialist | DQN generalist |
+|---|---|---|---|---|---|---|
+| I1 bank | 0.462 | 0.470 | 0.458 | −0.004 [−0.030, +0.021] | 0.473 | 0.421 |
+| I2 Olist | 0.366 | 0.373 | 0.382 | +0.017 [−0.012, +0.043] | 0.358 | 0.339 |
+| I3 SaaS | 0.400 | 0.413 | 0.410 | +0.010 [−0.012, +0.030] | 0.412 | 0.363 |
+| **I4 trucks (holdout)** | 0.125 | 0.137 (v3 rule) | 0.129 | **+0.003 [−0.011, +0.019]** | 0.132 (v3 PPO) | 0.078 |
+
+On the truck holdout the specialists, moved unchanged, score: PPO from bank
+0.129, from Olist 0.112, from SaaS 0.116.
+
+Against the expectations written beforehand:
+- **Generalist vs specialists, within 5%:** holds for the bank (−3%) and SaaS
+  (−0.5%). In Olist the generalist is 7% *better* than the specialist (not
+  significant).
+- **R3 on the mix vs per-industry R3, a 2–8% loss:** the loss is 2–3%. One
+  rule nearly fits all three industries.
+- **Generalist PPO ≥ R3 on the mix by a few percent:** −1% / +5% / +3%, all
+  CIs include zero.
+- **Holdout, generalist and mix rule within ±5% of each other:** yes (+3%).
+- **Holdout, both 5–20% below the truck-tuned references:** the mix rule is
+  9% below the truck-tuned rule; the generalist is only 2–6% below the
+  truck-tuned rule and v3's truck PPO. That is better than expected.
+- **Headline rule (generalist beats the mix rule on the holdout, CI excluding
+  zero): not met.** +0.003, CI [−0.011, +0.019].
+- **DQN generalist** is 8–38% below the mix rule everywhere (CIs exclude zero).
+
+**Overall reading of E1–E4 (validation; test still unopened):**
+1. **What holds:**
+   - PPO trained without any hand-made rules matches the best hand-tuned rule
+     in every industry (E1).
+   - It moves to a new industry at least as well as that rule (E2).
+   - One generalist PPO, never told the industry, matches per-industry
+     specialists and handles an unseen market (trucks) about as well as a
+     PPO trained there (E3).
+   - All far above evidence-based typical and sequence reps.
+2. **What does not hold:** RL clearly *beating* a well-tuned fixed playbook,
+   in its own industry or after a change. In this simulator family a
+   playbook barely breaks, since one rule ("contact every 2 days, back off
+   after pushback") loses only 2–9% anywhere.
+3. **Why:** the headroom exists (E4: +11–16% with hidden information), but it
+   needs information the CRM doesn't show. Across v1–v5, a tuned cadence rule
+   stays close to the best a policy can do from visible signals.
+4. **DQN** is consistently weaker than PPO and transfers poorly; PPO is the
+   recommended algorithm.
+
 ## Future work
 
 - Many open opportunities with limited daily time (deciding *which* lead to

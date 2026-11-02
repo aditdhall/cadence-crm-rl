@@ -1,0 +1,6 @@
+{
+  "cadence_small": 2,
+  "cadence_big": 2,
+  "first_channel": "call",
+  "pause_after_pushback": 5
+}

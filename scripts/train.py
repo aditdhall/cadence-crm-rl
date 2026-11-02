@@ -28,6 +28,17 @@ from crm_rl.markets import MARKETS                            # noqa: E402
 from crm_rl.splits import VALIDATION                          # noqa: E402
 
 CURVE_CUSTOMERS = VALIDATION[:300]
+MIX = "mix"   # --industry mix: E3 generalist, trained on all v5 industries at once
+
+
+def score(policy, customers, cfg, wrap=None) -> dict:
+    """Summary metrics; for a mix (tuple of configs) each industry gets an equal
+    share of the customers and the metrics are averaged over industries."""
+    if not isinstance(cfg, tuple):
+        return summarize(evaluate(policy, customers, cfg, wrap))
+    n = len(customers) // len(cfg)
+    parts = [summarize(evaluate(policy, customers[i * n:(i + 1) * n], c, wrap)) for i, c in enumerate(cfg)]
+    return pd.DataFrame(parts).mean().to_dict()
 
 
 class ValidationCheckpoint(BaseCallback):
@@ -48,8 +59,7 @@ class ValidationCheckpoint(BaseCallback):
             self._score()
 
     def _score(self):
-        s = summarize(evaluate(AgentPolicy(self.model, self.algo, self.history), CURVE_CUSTOMERS, self.cfg,
-                               self.wrap))
+        s = score(AgentPolicy(self.model, self.algo, self.history), CURVE_CUSTOMERS, self.cfg, self.wrap)
         self.curve.append({"timesteps": self.num_timesteps, **s})
         if s["return"] > self.best:
             self.best = s["return"]
@@ -64,8 +74,8 @@ def main():
     ap.add_argument("--timesteps", type=int, default=TIMESTEPS)
     ap.add_argument("--eval-every", type=int, default=50_000)
     ap.add_argument("--market", choices=sorted(MARKETS), default="A")
-    ap.add_argument("--industry", choices=INDUSTRIES, default=None,
-                    help="v5 industry; overrides --market")
+    ap.add_argument("--industry", choices=(*INDUSTRIES, MIX), default=None,
+                    help="v5 industry, or 'mix' for the E3 generalist; overrides --market")
     ap.add_argument("--privileged", action="store_true",
                     help="E4 only: the agent also sees the hidden traits")
     ap.add_argument("--out", type=Path, default=None,
@@ -75,7 +85,10 @@ def main():
     args = ap.parse_args()
 
     torch.set_num_threads(1)
-    cfg = make_config(args.industry) if args.industry else MARKETS[args.market]
+    if args.industry == MIX:
+        cfg = tuple(make_config(i) for i in INDUSTRIES)
+    else:
+        cfg = make_config(args.industry) if args.industry else MARKETS[args.market]
     wrap = PrivilegedWrapper if args.privileged else None
     if args.industry:
         default = ROOT / "results" / "v5" / args.industry / "runs"
@@ -92,13 +105,17 @@ def main():
     model.learn(args.timesteps, callback=cb)
     pd.DataFrame(cb.curve).to_csv(out / "curve.csv", index=False)
 
-    best = load_model(args.algo, out / "best_model")
-    summary = summarize(evaluate(AgentPolicy(best, args.algo, history), VALIDATION, cfg, wrap))
+    best = AgentPolicy(load_model(args.algo, out / "best_model"), args.algo, history)
+    if isinstance(cfg, tuple):
+        by_industry = {i: summarize(evaluate(best, VALIDATION, c, wrap)) for i, c in zip(INDUSTRIES, cfg)}
+        summary = pd.DataFrame(by_industry.values()).mean().to_dict()
+    else:
+        by_industry, summary = None, summarize(evaluate(best, VALIDATION, cfg, wrap))
     result = {"algo": args.algo, "setting": args.setting, "seed": args.seed, "market": args.market,
               "industry": args.industry, "privileged": args.privileged,
               "override": args.override,
               "timesteps": args.timesteps, "minutes": (time.time() - start) / 60,
-              "validation": summary}
+              "validation": summary, "validation_by_industry": by_industry}
     (out / "summary.json").write_text(json.dumps(result, indent=2, default=float))
     print(json.dumps(result, default=float))
 

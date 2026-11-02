@@ -1,0 +1,10 @@
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 0 --industry mix
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 1 --industry mix
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 2 --industry mix
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 3 --industry mix
+--algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 4 --industry mix
+--algo dqn --setting lr1e-4_explore0.3 --seed 0 --industry mix
+--algo dqn --setting lr1e-4_explore0.3 --seed 1 --industry mix
+--algo dqn --setting lr1e-4_explore0.3 --seed 2 --industry mix
+--algo dqn --setting lr1e-4_explore0.3 --seed 3 --industry mix
+--algo dqn --setting lr1e-4_explore0.3 --seed 4 --industry mix

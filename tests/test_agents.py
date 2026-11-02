@@ -97,3 +97,29 @@ def test_privileged_view_appends_hidden_traits_and_keeps_masks():
     model.learn(300)
     df = evaluate(AgentPolicy(model, "ppo"), SEEDS, make_config("I3_saas"), wrap=PrivilegedWrapper)
     assert df["invalid_actions"].sum() == 0
+
+
+def test_mixed_env_draws_every_industry_and_hides_it():
+    from crm_rl.env import OBS_SIZE, MixedEnv
+    from crm_rl.industries import INDUSTRIES, make_config
+    cfgs = tuple(make_config(i) for i in INDUSTRIES)
+    env = MixedEnv(cfgs)
+    seen = set()
+    obs, info = env.reset(seed=0)
+    for _ in range(60):
+        obs, info = env.reset()
+        assert obs.shape == (OBS_SIZE,) and env.cfg is cfgs[info["industry"]]
+        seen.add(info["industry"])
+    assert seen == {0, 1, 2}
+    model = make_model("ppo", TINY_PPO, seed=0, cfg=cfgs)
+    model.learn(300)
+    for cfg in cfgs:
+        assert evaluate(AgentPolicy(model, "ppo"), SEEDS[:30], cfg)["invalid_actions"].sum() == 0
+
+
+def test_mixed_env_refuses_industries_on_different_day_scales():
+    import pytest
+    from crm_rl.env import MixedEnv
+    from crm_rl.industries import make_config
+    with pytest.raises(ValueError):
+        MixedEnv((make_config("I1_bank"), SalesEnv().cfg))

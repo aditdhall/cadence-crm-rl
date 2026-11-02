@@ -116,3 +116,27 @@ class SalesEnv(gym.Env):
             min(c.pushbacks, 5) / 5,
         ], dtype=np.float32)
 
+
+class MixedEnv(SalesEnv):
+    """E3 generalist training: every opportunity comes from one of several
+    industries, picked at random. The industry is NOT in the observation, so
+    the agent has to tell industries apart from customer behavior. All configs
+    must share one `obs_day_scale`."""
+
+    def __init__(self, cfgs: tuple, seed_range: range = TRAIN):
+        scales = {c.obs_day_scale or c.max_days for c in cfgs}
+        if len(scales) != 1:
+            raise ValueError("industries in a mix must share one obs_day_scale")
+        super().__init__(cfg=cfgs[0], seed_range=seed_range)
+        self.cfgs = tuple(cfgs)
+        self.industry = 0
+        self._mix_rng = np.random.default_rng(0)
+
+    def reset(self, *, seed=None, options=None):
+        if seed is not None:
+            self._mix_rng = np.random.default_rng(seed + 12_345)
+        self.industry = int(self._mix_rng.integers(len(self.cfgs)))
+        self.cfg = self.cfgs[self.industry]
+        obs, info = super().reset(seed=seed, options=options)
+        return obs, info | {"industry": self.industry}
+
