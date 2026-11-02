@@ -1,0 +1,22 @@
+{
+  "algo": "ppo",
+  "setting": "lr3e-4_ent0.01_rollout1024",
+  "seed": 0,
+  "market": "A",
+  "industry": "I3_saas",
+  "privileged": false,
+  "override": {},
+  "timesteps": 1000000,
+  "minutes": 2.1058836658795674,
+  "validation": {
+    "win_rate": 0.468,
+    "value_per_deal": 0.468,
+    "actions_per_deal": 21.08,
+    "days_to_close": 49.76282051282051,
+    "return": 0.42378899999999997,
+    "preferred_channel_rate": 0.6768825750049672,
+    "early_contact_rate": 0.0,
+    "walked_away": 0.039,
+    "went_cold": 0.002
+  }
+}

@@ -96,6 +96,7 @@ class SalesEnv(gym.Env):
         c, cfg = self.customer, self.cfg
         reply = np.zeros(len(Reply))
         reply[int(c.last_reply)] = 1.0
+        scale = cfg.obs_day_scale or cfg.max_days
         return np.array([
             float(c.profile.is_existing),
             float(c.profile.phone_permission),
@@ -108,8 +109,8 @@ class SalesEnv(gym.Env):
             min(c.contacts_last_7_days, 7) / 7,
             float(c.quote_requested),
             float(c.followup_days_left > 0),
-            min(c.followup_days_left, cfg.max_days) / cfg.max_days,
-            min(c.day, cfg.max_days) / cfg.max_days,
+            min(c.followup_days_left, scale) / scale,
+            min(c.day, scale) / scale,
             c.answer_rate(CALL),
             c.answer_rate(EMAIL),
             min(c.pushbacks, 5) / 5,

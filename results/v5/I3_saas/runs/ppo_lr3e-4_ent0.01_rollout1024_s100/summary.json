@@ -7,7 +7,7 @@
   "privileged": false,
   "override": {},
   "timesteps": 1000000,
-  "minutes": 1.793619418144226,
+  "minutes": 1.8748710831006368,
   "validation": {
     "win_rate": 0.468,
     "value_per_deal": 0.468,

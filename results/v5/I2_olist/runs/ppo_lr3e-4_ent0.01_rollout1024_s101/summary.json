@@ -7,16 +7,16 @@
   "privileged": false,
   "override": {},
   "timesteps": 1000000,
-  "minutes": 2.145014731089274,
+  "minutes": 2.396122316519419,
   "validation": {
-    "win_rate": 0.454,
-    "value_per_deal": 0.454,
-    "actions_per_deal": 35.1,
-    "days_to_close": 70.48678414096916,
-    "return": 0.37770299999999996,
-    "preferred_channel_rate": 0.5755418863503222,
+    "win_rate": 0.446,
+    "value_per_deal": 0.446,
+    "actions_per_deal": 35.189,
+    "days_to_close": 73.13677130044843,
+    "return": 0.371159,
+    "preferred_channel_rate": 0.528596440035016,
     "early_contact_rate": 0.0,
-    "walked_away": 0.038,
-    "went_cold": 0.006
+    "walked_away": 0.035,
+    "went_cold": 0.001
   }
 }

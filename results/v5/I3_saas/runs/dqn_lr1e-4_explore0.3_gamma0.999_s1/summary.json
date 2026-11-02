@@ -1,0 +1,22 @@
+{
+  "algo": "dqn",
+  "setting": "lr1e-4_explore0.3_gamma0.999",
+  "seed": 1,
+  "market": "A",
+  "industry": "I3_saas",
+  "privileged": false,
+  "override": {},
+  "timesteps": 1000000,
+  "minutes": 4.250582245985667,
+  "validation": {
+    "win_rate": 0.413,
+    "value_per_deal": 0.413,
+    "actions_per_deal": 17.956,
+    "days_to_close": 60.24455205811138,
+    "return": 0.37238099999999996,
+    "preferred_channel_rate": 0.5540161346895826,
+    "early_contact_rate": 0.001286098444990062,
+    "walked_away": 0.018,
+    "went_cold": 0.029
+  }
+}

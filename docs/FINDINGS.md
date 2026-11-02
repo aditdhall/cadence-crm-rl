@@ -630,6 +630,132 @@ v3 setting, 1M steps, seeds 100–101, validation, paired CIs vs R3):
 PPO ≫ R1/R2. The headline test is E2 (transfer): whether R3 tuned on one
 industry loses more than PPO when both are moved unchanged.
 
+## v5 step 6: E1 and E2 expected results, written 2026-11-01 before training
+
+**Change before training:** the agent's "day" and "days until follow-up"
+inputs now use one scale (240 days) in all three industries, instead of each
+industry's own day limit. Otherwise day 30 would read as 0.5 in the bank but
+0.17 in Olist, and transfer would be unfair to the agent. The truck market
+keeps its old scale, so v3 models still load. E4 is rerun on the new scale.
+
+**Protocol (same as v3):**
+- **Tuning.** PPO and DQN each try the same 6 settings
+  (`crm_rl/hparams.py`, unchanged), with 2 tuning seeds (100, 101) × 1M steps,
+  per industry. The setting with the best mean validation return is chosen.
+- **Final runs.** 5 fresh seeds (0–4) with the chosen setting.
+- **Customers.** All numbers here are on validation customers. Test customers
+  (seeds 4,000,000+) are opened once, in step 7.
+
+**E1 (per industry), expected:**
+- PPO and DQN ≈ R3 in every industry: within ±5%, CIs including zero, as in
+  E4 and v3.
+- Both far above R1 and R2: return at least 2× R2 in every industry.
+- DQN ≤ PPO, as in v3.
+
+**E2 (transfer).**
+- **Primary:** train on I1 bank, evaluate unchanged on I2 Olist and I3 SaaS.
+- **Secondary:** the full 3 × 3 matrix (every source → every target), since
+  the models exist anyway.
+- **Compared on each target industry:**
+  - (a) R3 tuned on the source, moved unchanged
+  - (b) RL trained on the source, moved unchanged
+  - (c) R3 re-tuned on the target
+  - (d) RL trained on the target
+- **Headline quantity:** the transfer loss, (c) − (a) for the rule and
+  (d) − (b) for RL, compared with a paired CI.
+- **Expected:**
+  - R3 moved from the bank loses clearly on Olist and SaaS. The bank rule
+    contacts daily, which Olist's tuned rule (every 3 days) suggests is too
+    pushy there: a loss of 10–30% of the re-tuned rule's return.
+  - RL moved from the bank also loses. It saw only bank customers (warm,
+    short campaigns), so there is no reason it adapts better. Our honest
+    expectation: RL's transfer loss is **similar to the rule's**, not smaller.
+  - If that's what we see, the headline "the learned agent adapts" is not
+    supported by E2, and E3 (the generalist trained on a mix, if time) is the
+    real test. The difference: re-training RL on a new industry needs no
+    hand-tuning, while re-tuning the rule needs someone to search 84 rules on
+    labeled outcomes.
+  - If RL loses clearly less than R3, the headline is supported for that
+    pair.
+
+## v5 step 6: E1 and E2 results (validation, 2026-11-02)
+
+**Tuning** (`scripts/v5_choose.py`; 78 runs including the E4 rerun, no errors):
+- PPO picks the same setting as v3 in all three industries
+  (lr 3e-4, entropy 0.01, rollout 1024).
+- DQN picks lr 1e-4 with exploration 0.3 (bank), exploration 0.1 (Olist) and
+  exploration 0.3 with γ 0.999 (SaaS).
+- Final runs: 5 seeds per algorithm per industry (30 runs, no errors).
+
+**E4 rerun on the common day scale** (`results/v5/e4_headroom.csv`). Privileged
+PPO vs R3: bank +16%, Olist +16%, SaaS +11% (CIs exclude zero). Normal PPO vs
+R3: +3%, +0%, +3% (CIs include zero). The bank's two privileged seeds now
+differ (0.545 / 0.541), so the identical scores before were a coincidence.
+
+**E1: agents vs the reps in their own industry** (`scripts/v5_e1_e2_report.py`,
+`results/v5/e1_validation.csv`; 1,000 validation customers; CIs from the
+two-level bootstrap over customers × 5 training seeds):
+
+| Industry | R1 typical | R2 sequence | R3 top performer | PPO | PPO − R3 | DQN | DQN − R3 |
+|---|---|---|---|---|---|---|---|
+| I1 bank | 0.129 | 0.273 | 0.470 | 0.473 | +0.004 [−0.017, +0.025] | 0.436 | −0.033 [−0.059, −0.009] |
+| I2 Olist | 0.051 | 0.098 | 0.373 | 0.358 | −0.015 [−0.040, +0.010] | 0.331 | −0.042 [−0.068, −0.017] |
+| I3 SaaS | 0.095 | 0.158 | 0.413 | 0.412 | −0.000 [−0.020, +0.018] | 0.373 | −0.040 [−0.060, −0.019] |
+
+Against the expectations written beforehand:
+- **PPO ≈ R3 everywhere** (within ±4%, CIs include zero): as expected.
+- **DQN** is 8–11% below R3, CIs excluding zero. "DQN ≤ PPO" as expected; it
+  did not reach R3.
+- **"At least 2× R2":** PPO is 3.7× R2 in Olist and 2.6× in SaaS, but only
+  1.7× in the bank. Wrong for the bank.
+- **Win rates:** PPO wins 51% / 43% / 46% of opportunities, against 14% / 6% /
+  10% for R1. The gap to realistic reps is large; the extrapolation caution
+  from step 5 applies.
+
+**E2: transfer** (`results/v5/e2_validation.csv`). Loss = (re-tuned or
+retrained on the target) − (moved unchanged from the source). The gap is the
+rule's loss minus RL's loss: positive means RL lost less. The CI is a paired
+bootstrap over customers and training seeds.
+
+| Source → target | R3 loss | PPO loss | Gap (R3 − PPO) [95% CI] | DQN loss | Gap (R3 − DQN) [95% CI] |
+|---|---|---|---|---|---|
+| **bank → Olist** (primary) | 0.034 (9%) | 0.013 | +0.022 [−0.011, +0.055] | 0.442 | −0.407 [−0.658, −0.160] |
+| **bank → SaaS** (primary) | 0.027 (7%) | 0.013 | +0.014 [−0.012, +0.040] | 0.206 | −0.179 [−0.295, −0.069] |
+| Olist → SaaS | 0.043 (10%) | 0.007 | **+0.036 [+0.008, +0.063]** | 0.089 | −0.047 [−0.113, +0.019] |
+| SaaS → Olist | 0.008 (2%) | −0.003 | +0.011 [−0.017, +0.041] | 0.030 | −0.023 [−0.058, +0.013] |
+| Olist → bank | 0.026 (6%) | 0.044 | −0.019 [−0.052, +0.013] | 0.083 | −0.058 [−0.117, −0.007] |
+| SaaS → bank | 0.025 (5%) | 0.045 | −0.019 [−0.060, +0.020] | 0.070 | −0.044 [−0.099, +0.007] |
+
+What E2 shows, in plain terms:
+1. **The fixed playbook does not break.** A top-performer rule moved unchanged
+   to another industry keeps 89–98% of the return of a rule re-tuned there.
+   We expected a 10–30% loss; the real loss is 2–11%. The three industries'
+   tuned rules are all "contact every 1–3 days, back off after pushback", so
+   moving one costs little.
+2. **PPO transfers about as well as the rule, slightly better on average.** In
+   the two primary pairs PPO loses less (0.013 vs 0.034 and 0.013 vs 0.027),
+   but both CIs include zero. PPO loses less in 4 of 6 pairs. Only Olist →
+   SaaS is significant (+0.036 [+0.008, +0.063]). Into the bank PPO loses
+   more, not significantly.
+3. **DQN transfers badly.** Moved from the bank to Olist it drops from 0.331 to
+   −0.111: it over-contacts customers it was never trained on. Significantly
+   worse than the rule in 3 of 6 pairs.
+4. **Verdict on the headline.** "A fixed playbook breaks when the industry
+   changes; the learned agent adapts" is **not supported** in the strong form.
+   The playbook doesn't break here, and PPO's advantage in transfer is small
+   and mostly not significant. This matches the expectation written beforehand
+   ("RL's transfer loss similar to the rule's"). What holds up:
+   - PPO matches a hand-tuned top performer in every industry without anyone
+     tuning rules.
+   - PPO transfers at least as well as that rule (slightly better on average).
+   - PPO is far ahead of realistic R1/R2 reps.
+5. **Why the playbook doesn't break.** All three industries share the v3
+   behavior rules; calibration only changed a few numbers. Industries that
+   differ in *structure* (for example, customers who punish any second contact,
+   or channels that work only for some segments) would be a stronger test.
+   This is a limit of our simulator family, not evidence that playbooks
+   transfer in real life.
+
 ## Future work
 
 - Many open opportunities with limited daily time (deciding *which* lead to

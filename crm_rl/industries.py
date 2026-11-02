@@ -25,6 +25,7 @@ FIXED = {
         "p_phone_permission_new": (1.0, "data: every client was reached by phone"),
         "p_phone_permission_existing": (1.0, "data: every client was reached by phone"),
         "deal_trucks_range": ((1, 1), "assumption: every deal worth 1"),
+        "obs_day_scale": (240, "modeling choice: one day scale in all industries, for transfer"),
     },
     "I2_olist": {
         "max_days": (180, "targets I2_olist.days_to_win: 90th percentile 163 days"),
@@ -32,11 +33,13 @@ FIXED = {
         "p_phone_permission_new": (0.8, "assumption: the sign-up form asks for a phone number"),
         "neglect_loss_before_ready": (False, "assumption: a lead who is not ready is not buying elsewhere yet"),
         "deal_trucks_range": ((1, 1), "assumption: every deal worth 1"),
+        "obs_day_scale": (240, "modeling choice: one day scale in all industries, for transfer"),
     },
     "I3_saas": {
         "max_days": (240, "assumption: covers the 91-day average new-business cycle and its tail"),
         "p_prefers_call": (0.33, "targets I3_saas.prefer_rep_free (67% prefer rep-free -> e-mail); mapping is an assumption"),
         "deal_trucks_range": ((1, 1), "assumption: every deal worth 1"),
+        "obs_day_scale": (240, "modeling choice: one day scale in all industries, for transfer"),
     },
 }
 

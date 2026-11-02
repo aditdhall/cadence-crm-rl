@@ -1,0 +1,79 @@
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I1_bank
+done: --algo ppo --setting lr3e-4_ent0_rollout1024 --seed 101 --industry I1_bank
+done: --algo ppo --setting lr3e-4_ent0_rollout1024 --seed 100 --industry I1_bank
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I1_bank
+done: --algo ppo --setting lr1e-4_ent0 --seed 101 --industry I1_bank
+done: --algo ppo --setting lr1e-4_ent0.01 --seed 101 --industry I1_bank
+done: --algo ppo --setting lr1e-4_ent0 --seed 100 --industry I1_bank
+done: --algo ppo --setting lr3e-4_ent0 --seed 100 --industry I1_bank
+done: --algo ppo --setting lr1e-4_ent0.01 --seed 100 --industry I1_bank
+done: --algo ppo --setting lr3e-4_ent0 --seed 101 --industry I1_bank
+done: --algo ppo --setting lr3e-4_ent0.01 --seed 101 --industry I1_bank
+done: --algo ppo --setting lr3e-4_ent0.01 --seed 100 --industry I1_bank
+done: --algo dqn --setting lr1e-4_explore0.3 --seed 100 --industry I1_bank
+done: --algo dqn --setting lr1e-4_explore0.3 --seed 101 --industry I1_bank
+done: --algo dqn --setting lr1e-4_explore0.1 --seed 101 --industry I1_bank
+done: --algo dqn --setting lr1e-4_explore0.1 --seed 100 --industry I1_bank
+done: --algo dqn --setting lr1e-4_explore0.3_gamma0.999 --seed 101 --industry I1_bank
+done: --algo dqn --setting lr5e-4_explore0.3 --seed 101 --industry I1_bank
+done: --algo dqn --setting lr5e-4_explore0.3 --seed 100 --industry I1_bank
+done: --algo dqn --setting lr1e-4_explore0.3_gamma0.999 --seed 100 --industry I1_bank
+done: --algo dqn --setting lr5e-4_explore0.1 --seed 100 --industry I1_bank
+done: --algo dqn --setting lr5e-4_explore0.1 --seed 101 --industry I1_bank
+done: --algo dqn --setting lr1e-4_explore0.1_gamma0.999 --seed 100 --industry I1_bank
+done: --algo dqn --setting lr1e-4_explore0.1_gamma0.999 --seed 101 --industry I1_bank
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I1_bank --privileged
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I1_bank --privileged
+done: --algo ppo --setting lr3e-4_ent0 --seed 100 --industry I2_olist
+done: --algo ppo --setting lr3e-4_ent0_rollout1024 --seed 100 --industry I2_olist
+done: --algo ppo --setting lr3e-4_ent0_rollout1024 --seed 101 --industry I2_olist
+done: --algo ppo --setting lr3e-4_ent0 --seed 101 --industry I2_olist
+done: --algo ppo --setting lr1e-4_ent0 --seed 101 --industry I2_olist
+done: --algo ppo --setting lr3e-4_ent0.01 --seed 100 --industry I2_olist
+done: --algo ppo --setting lr3e-4_ent0.01 --seed 101 --industry I2_olist
+done: --algo ppo --setting lr1e-4_ent0 --seed 100 --industry I2_olist
+done: --algo ppo --setting lr1e-4_ent0.01 --seed 101 --industry I2_olist
+done: --algo ppo --setting lr1e-4_ent0.01 --seed 100 --industry I2_olist
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I2_olist
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I2_olist
+done: --algo dqn --setting lr1e-4_explore0.3 --seed 100 --industry I2_olist
+done: --algo dqn --setting lr1e-4_explore0.3 --seed 101 --industry I2_olist
+done: --algo dqn --setting lr1e-4_explore0.1 --seed 100 --industry I2_olist
+done: --algo dqn --setting lr1e-4_explore0.1 --seed 101 --industry I2_olist
+done: --algo dqn --setting lr5e-4_explore0.3 --seed 101 --industry I2_olist
+done: --algo dqn --setting lr5e-4_explore0.1 --seed 100 --industry I2_olist
+done: --algo dqn --setting lr5e-4_explore0.3 --seed 100 --industry I2_olist
+done: --algo dqn --setting lr5e-4_explore0.1 --seed 101 --industry I2_olist
+done: --algo dqn --setting lr1e-4_explore0.1_gamma0.999 --seed 100 --industry I2_olist
+done: --algo dqn --setting lr1e-4_explore0.1_gamma0.999 --seed 101 --industry I2_olist
+done: --algo dqn --setting lr1e-4_explore0.3_gamma0.999 --seed 100 --industry I2_olist
+done: --algo dqn --setting lr1e-4_explore0.3_gamma0.999 --seed 101 --industry I2_olist
+done: --algo ppo --setting lr3e-4_ent0 --seed 100 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0 --seed 101 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0.01 --seed 100 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I2_olist --privileged
+done: --algo ppo --setting lr1e-4_ent0 --seed 100 --industry I3_saas
+done: --algo ppo --setting lr1e-4_ent0 --seed 101 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0.01 --seed 101 --industry I3_saas
+done: --algo ppo --setting lr1e-4_ent0.01 --seed 100 --industry I3_saas
+done: --algo ppo --setting lr1e-4_ent0.01 --seed 101 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I2_olist --privileged
+done: --algo ppo --setting lr3e-4_ent0_rollout1024 --seed 100 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0_rollout1024 --seed 101 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I3_saas
+done: --algo dqn --setting lr1e-4_explore0.3 --seed 101 --industry I3_saas
+done: --algo dqn --setting lr1e-4_explore0.1 --seed 100 --industry I3_saas
+done: --algo dqn --setting lr1e-4_explore0.3 --seed 100 --industry I3_saas
+done: --algo dqn --setting lr1e-4_explore0.1 --seed 101 --industry I3_saas
+done: --algo dqn --setting lr5e-4_explore0.3 --seed 100 --industry I3_saas
+done: --algo dqn --setting lr5e-4_explore0.1 --seed 101 --industry I3_saas
+done: --algo dqn --setting lr5e-4_explore0.1 --seed 100 --industry I3_saas
+done: --algo dqn --setting lr5e-4_explore0.3 --seed 101 --industry I3_saas
+done: --algo dqn --setting lr1e-4_explore0.1_gamma0.999 --seed 100 --industry I3_saas
+done: --algo dqn --setting lr1e-4_explore0.1_gamma0.999 --seed 101 --industry I3_saas
+done: --algo dqn --setting lr1e-4_explore0.3_gamma0.999 --seed 100 --industry I3_saas
+done: --algo dqn --setting lr1e-4_explore0.3_gamma0.999 --seed 101 --industry I3_saas
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 100 --industry I3_saas --privileged
+done: --algo ppo --setting lr3e-4_ent0.01_rollout1024 --seed 101 --industry I3_saas --privileged
+ALL_DONE

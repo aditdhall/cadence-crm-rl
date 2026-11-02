@@ -1,0 +1,22 @@
+{
+  "algo": "dqn",
+  "setting": "lr1e-4_explore0.3",
+  "seed": 4,
+  "market": "A",
+  "industry": "I1_bank",
+  "privileged": false,
+  "override": {},
+  "timesteps": 1000000,
+  "minutes": 4.611191578706106,
+  "validation": {
+    "win_rate": 0.47,
+    "value_per_deal": 0.47,
+    "actions_per_deal": 14.783,
+    "days_to_close": 25.19148936170213,
+    "return": 0.43452599999999997,
+    "preferred_channel_rate": 0.6533510874389703,
+    "early_contact_rate": 0.0058440597721556445,
+    "walked_away": 0.035,
+    "went_cold": 0.039
+  }
+}

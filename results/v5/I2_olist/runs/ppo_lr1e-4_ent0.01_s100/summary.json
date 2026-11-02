@@ -1,0 +1,22 @@
+{
+  "algo": "ppo",
+  "setting": "lr1e-4_ent0.01",
+  "seed": 100,
+  "market": "A",
+  "industry": "I2_olist",
+  "privileged": false,
+  "override": {},
+  "timesteps": 1000000,
+  "minutes": 2.7481512308120726,
+  "validation": {
+    "win_rate": 0.414,
+    "value_per_deal": 0.414,
+    "actions_per_deal": 29.442,
+    "days_to_close": 78.33574879227054,
+    "return": 0.354079,
+    "preferred_channel_rate": 0.4808486800644213,
+    "early_contact_rate": 0.0,
+    "walked_away": 0.02,
+    "went_cold": 0.001
+  }
+}

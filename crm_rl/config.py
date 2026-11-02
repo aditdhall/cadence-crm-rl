@@ -10,6 +10,9 @@ from dataclasses import dataclass
 class SimConfig:
     # --- Episode ---------------------------------------------------------
     max_days: int = 60
+    obs_day_scale: int | None = None             # v5: days shown to the agent are divided by this
+                                                 # (None = max_days); one scale for all industries
+                                                 # so an agent can move between them
 
     # --- Customer mix (hidden profile, drawn once per opportunity) -------
     p_existing: float = 0.5                      # share of existing customers

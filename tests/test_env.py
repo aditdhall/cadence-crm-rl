@@ -117,3 +117,22 @@ def test_day_60_deadline_terminates_as_loss():
 def test_maskable_ppo_runs():
     model = MaskablePPO("MlpPolicy", SalesEnv(), n_steps=64, batch_size=32, seed=0)
     model.learn(128)
+
+
+def test_industries_show_days_on_one_scale():
+    from crm_rl.industries import INDUSTRIES, make_config
+    from crm_rl.env import OBS_NAMES
+    day = OBS_NAMES.index("day")
+    seen = []
+    for ind in INDUSTRIES:
+        env = SalesEnv(cfg=make_config(ind))
+        env.reset(options={"customer_seed": 1})
+        for _ in range(10):
+            obs, *_ = env.step(WAIT)
+        seen.append(obs[day])
+    assert max(seen) - min(seen) < 1e-6 and abs(seen[0] - 10 / 240) < 1e-6
+    v3 = SalesEnv()   # the truck market keeps its old scale (v3 models still load)
+    v3.reset(options={"customer_seed": 1})
+    for _ in range(10):
+        obs, *_ = v3.step(WAIT)
+    assert abs(obs[day] - 10 / 60) < 1e-6
