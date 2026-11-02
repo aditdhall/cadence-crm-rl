@@ -15,4 +15,5 @@ TEST_V5 = {
     "I1_bank": range(4_000_000, 4_002_000),
     "I2_olist": range(4_100_000, 4_102_000),
     "I3_saas": range(4_200_000, 4_202_000),
+    "I4_trucks": range(4_300_000, 4_302_000),   # E3 holdout; v3's truck test range is not reused
 }

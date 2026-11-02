@@ -14,3 +14,4 @@ results/old_simulator_*/**/best_model.zip
 
 # raw public datasets: downloaded locally, provenance in data/SOURCES.md
 data/raw/
+results/test_v5_dry_run/
