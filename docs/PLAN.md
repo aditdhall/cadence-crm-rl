@@ -48,7 +48,7 @@ Drafted 2026-11-01 from `docs/RESEARCH_BRIEF.md` and the source check in
 | ✅ Nov 2 | 6. E1 (3 industries × PPO/DQN × 5 seeds) and E2 (train on I1 → test unchanged on I2 and I3), with R3 moved unchanged and R3 re-tuned | Validation-only results in FINDINGS |
 | ✅ Nov 2 | E3 generalist (validation) | `results/v5/e3_validation.csv` |
 | ✅ Nov 2 | One-time test on fresh seed ranges | `results/test_v5/REPORT.md` |
-| Nov 3–4 | Figures for the paper | — |
+| ✅ Nov 2 | Figures for the paper | `results/figures/` |
 | ✅ Nov 2 | 7. Demo: Watch (industry + rep picker, day-by-day with AI reasoning), Coach (you vs. the AI), Results | Runs on the v5 models; smoke tests |
 | Nov 15–16 | Buffer, FINDINGS | — |
 

@@ -977,6 +977,40 @@ step through a deal; play a coach game to the end; results table). 99 tests pass
   evidence is the Results tab. Clicks take about a second, because Streamlit
   re-runs all tabs on each click.
 
+## v5 figures (2026-11-02)
+
+`scripts/v5_figures.py` writes eight figures to `results/figures/`: vector PDF
+(white) for the paper and 16:9 PNG (paper-colored background).
+
+| File | Shows | Data |
+|---|---|---|
+| `fig1_simulator` | One simulated day: CRM view → agent → hidden-trait customer → reaction | none |
+| `fig2_calibration` | Every fitted target, simulated vs real in tolerance units; the one known miss marked | calibration, recomputed |
+| `fig3_learning_curves` | Validation return during training, PPO and DQN, 5 seeds, with top-performer and typical-rep lines | final runs' curve.csv |
+| `fig4_e1_win_rates` | Win rate with 95% CIs, all five policies, three industries | test |
+| `fig5_e2_transfer` | Transfer-loss gap (rule − PPO) per industry pair, 95% CI | test |
+| `fig6_e3_generalist` | Generalist / specialist / tuned rule vs one rule for all, incl. trucks | test |
+| `fig7_e4_headroom` | Rule vs PPO vs privileged PPO | validation |
+| `fig8_one_deal` | The bank showcase customer day by day, AI vs typical rep (hand-picked, labeled) | demo logic |
+
+**Style.**
+- Colors follow the entity in every figure (dataviz reference palette,
+  validated): PPO blue, top-performer rule orange, sequence aqua, typical rep
+  yellow, DQN magenta.
+- Variants are told apart by shape or hatching. A filled vs hollow dot means
+  significant vs not, and nothing else.
+- Values are labeled on every bar.
+- Fonts: Iowan Old Style and Avenir Next, the closest installed matches to
+  the demo's Fraunces and IBM Plex.
+
+Checking each figure against the data caught:
+- The first learning-curve title overclaimed ("both agents reach top-performer
+  level"; DQN doesn't).
+- The calibration labels formatted shares as days.
+- One marker style meant two different things in two figures.
+
+All three were fixed.
+
 ## Future work
 
 - Many open opportunities with limited daily time (deciding *which* lead to

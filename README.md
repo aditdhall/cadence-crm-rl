@@ -130,6 +130,8 @@ DQN run on one core):
 .venv/bin/python scripts/v5_e3_report.py       # E3 generalist and the truck holdout
 ```
 
+**Figures:** `.venv/bin/python scripts/v5_figures.py` (about 10 s; PDF for the paper, PNG for viewing).
+
 **5. The one-time test.** It has already been run, and the script refuses to
 run a second time.
 
@@ -154,6 +156,7 @@ run a second time.
 | `scripts/v5_*.py`, `scripts/train.py` | Gate, training, reports and the one-time test for v5 |
 | `app/demo.py`, `app/demo_core.py`, `.streamlit/` | The demo, its testable logic, and its theme |
 | `results/v5/`, `results/test_v5/` | Trained models, validation reports and test results |
+| `results/figures/` | Figures as PDF and PNG, from `scripts/v5_figures.py` |
 | `docs/` | Findings, plan, research brief, source check |
 | `data/SOURCES.md` | Where each dataset comes from (raw files not committed) |
 
