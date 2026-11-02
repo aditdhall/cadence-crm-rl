@@ -418,6 +418,51 @@ What the data says, in plain terms:
 - **E-mail (Hillstrom, randomized):** one marketing e-mail raised the 2-week
   visit rate from 10.6% to 15.1–18.3% (B2C retail, not B2B).
 
+## v5 step 3: evidence-based rep profiles (2026-11-01)
+
+`crm_rl/reps.py`; tests in `tests/test_reps.py` (72 tests pass). Each profile is
+a population: every opportunity draws its own rep, seeded by the customer, so
+the same customer always meets the same rep. Like every baseline, the reps see
+only the observation.
+
+- **R1 typical rep.**
+  - First contact: same day for 37% of reps (HBR 2011); otherwise 1–5 days later
+    (assumption, since the HBR breakdown was dropped).
+  - Attempts: one channel only, giving up after 1 (50%, Velocify 2015), 2 or 3
+    (25% each, assumption) attempts without a positive reply. A positive reply
+    buys another round.
+  - Gaps between attempts: 1–3 days (assumption).
+- **R2 sequence-follower.**
+  - Length: 6–10 touches (Velocify's 6; Bridge Group's 10.6).
+  - Pattern: alternating call/e-mail with widening gaps (assumption), then stops.
+- **Both:**
+  - Quote when asked and wait for a requested follow-up date (assumption: the
+    CRM reminds them).
+  - Ignore pushback and never learn which channel works.
+
+A test pitfall worth recording: checking "1 attempt in 50% of cases" only among
+customers who never replied positively gave 59%. Reps who try more get more
+replies, so they drop out of that group. The test now checks each rep's own
+attempt budget.
+
+**First look on the uncalibrated v3 (truck) simulator** (validation, 1,000
+customers). This is an ordering check only, not a result:
+
+| Policy | Return | Win rate | Actions/deal | Went cold |
+|---|---|---|---|---|
+| R0 random | −0.183 | 16.7% | 29.3 | 0% |
+| R1 typical rep | 0.017 | 3.7% | 2.5 | 64% |
+| R2 sequence-follower | 0.023 | 6.8% | 7.8 | 32% |
+| R3 top performer | 0.135 | 31.2% | 21.0 | 0% |
+| PPO (v3, seed 0) | 0.142 | 30.7% | 18.7 | 1% |
+
+The expected ordering R0 < R1 < R2 < R3 holds on return. One caution for
+step 4: in the v3 simulator a deal needs ~20 actions, so a rep who stops after
+1–3 attempts almost never wins (3.7%). The bank data says otherwise: reps made
+2.8 calls on average and still converted 11.7%. Calibration has to fix this, or
+the agent would look far better against R1 than reality supports. This is why
+R3 is always reported.
+
 ## Future work
 
 - Many open opportunities with limited daily time (deciding *which* lead to
