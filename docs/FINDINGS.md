@@ -869,7 +869,7 @@ validation reproduced all earlier validation numbers.
 
 - **PPO ties the top performer in every industry,** with CIs within ±0.024. It
   wins 42–49% of opportunities, against 6–11% for a typical rep (4–8×).
-- **DQN is 7–8% below the top performer,** CIs excluding zero.
+- **DQN is 6–8% below the top performer,** CIs excluding zero.
 - **Behavior:**
   - Neither PPO nor R3 contacts before a requested date (0.0%).
   - PPO uses the customer's preferred channel less often than R3 (bank 71%
