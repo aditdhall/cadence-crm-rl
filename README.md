@@ -38,6 +38,14 @@ are the share of deals won, with 95% CIs in [`results/test_v5/REPORT.md`](result
 Every result, each with the expected outcome written down *before* the run,
 and the honest limitations are in [`docs/FINDINGS.md`](docs/FINDINGS.md).
 
+## How this was built
+
+The code, experiments and documentation were produced with an AI coding
+assistant (Claude); its commits carry a `Co-Authored-By` line. I set the goals,
+read the results at each step, and decided every change of direction, from
+the first rule-based baseline to the switch to real-data industries. The
+decisions and what I learned from each are in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).
+
 ## How it works
 
 - **Simulator.** One episode is one opportunity and one step is one day
